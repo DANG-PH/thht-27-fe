@@ -1,6 +1,5 @@
 # CI của repo FE riêng (thht-27-fe): kiểm tra kiểu và build ở mỗi lần push / pull request.
-# Trong repo chính thht-27, file này nằm ở web/.github nên GitHub bỏ qua (repo chính có CI riêng ở .github/).
-# Deploy do Vercel tự làm khi push lên main.
+# Deploy do Vercel tự làm khi push lên main; bản trên VPS được build khi repo backend chạy make deploy.
 name: CI — thht-27-fe
 
 on:
