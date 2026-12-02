@@ -7,7 +7,7 @@ Trang web trình diễn trực quan cho bài tập lớn **Nhập môn Tích h�
 - Backend (Go, RabbitMQ), báo cáo, kiểm thử: <https://github.com/DANG-PH/thht-27> – repo riêng, **không** chứa mã giao diện
 - Tài liệu học cho người làm FE: `hoc-tap/duc.pdf` trong repo private của nhóm `thht-27-noibo` (cần được thêm làm collaborator)
 
-Next.js 16 · React 19 · TypeScript. Chữ: Newsreader (tiêu đề, con số), IBM Plex Sans (nội dung), IBM Plex Mono (tên queue, event ID) – đều có dấu tiếng Việt. Không có thư viện giao diện ngoài: sơ đồ vẽ bằng SVG, CSS viết tay theo kiểu bài viết kỹ thuật (nền giấy, đường kẻ thay cho khung, một màu nhấn cam, có dark mode và chế độ trình chiếu).
+Next.js 16 · React 19 · TypeScript. Chữ: Newsreader (tiêu đề, con số), IBM Plex Sans (nội dung), IBM Plex Mono (tên queue, event ID) – đều có dấu tiếng Việt. Không có thư viện giao diện ngoài: sơ đồ vẽ bằng SVG, CSS viết tay theo kiểu bài viết kỹ thuật, **cố định đen trắng** – trạng thái thể hiện bằng hình và chữ thay cho màu (● đăng ký, ○ hủy, ■ giao lại, ✕ từ chối). Cho người lần đầu xem: hướng dẫn 3 bước ở đầu trang và khung "Vừa xảy ra" kể lại từng lần gửi bằng lời (`components/Narration.tsx`). Có chế độ trình chiếu và bản điện thoại.
 
 **Repo này là nơi duy nhất chứa mã giao diện.** Giao diện được deploy ở hai nơi:
 
