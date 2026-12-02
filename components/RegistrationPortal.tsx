@@ -38,8 +38,8 @@ export function RegistrationPortal({ api, scenario, catalog }: { api: string; sc
       } else {
         const r = data as SendResult;
         const ids = r.event_ids;
-        const label = ids.length === 1 ? ids[0] : `${ids.length} sự kiện (${ids[0]} … ${ids[ids.length - 1]})`;
-        setMsg({ ok: true, text: `HTTP ${res.status} · ${label} đã ghi vào outbox, relay gửi tới ${r.target}.` });
+        const label = ids.length === 1 ? `sự kiện ${ids[0]}` : `${ids.length} sự kiện (${ids[0]} … ${ids[ids.length - 1]})`;
+        setMsg({ ok: true, text: `Academic đã nhận ${label} (HTTP ${res.status}). Xem khung “Vừa xảy ra” bên dưới.` });
       }
     } catch (e) {
       setMsg({ ok: false, text: `Không gọi được máy chủ: ${String(e)}` });
@@ -52,14 +52,24 @@ export function RegistrationPortal({ api, scenario, catalog }: { api: string; sc
   return (
     <Panel
       title="Academic"
-      role="producer · nơi bấm gửi"
-      meta={<span>{pubsub ? "→ academic.events" : "→ finance.work"}</span>}
+      role="bấm để gửi"
+      meta={<span>{pubsub ? "gửi tới academic.events" : "gửi tới finance.work"}</span>}
       flush
     >
       {!catalog ? (
         <p className="empty">Đang tải danh mục học phần từ Academic. Nếu chờ lâu: Academic chưa chạy (pm2 ls trên VPS).</p>
       ) : (
         <>
+          <p className="portal-hint">
+            Chọn sinh viên, rồi bấm <b>Đăng ký</b>
+            {pubsub ? (
+              <>
+                {" "}
+                hoặc <b>Hủy</b>
+              </>
+            ) : null}{" "}
+            ở một học phần. Mỗi lần bấm, Academic phát ra <b>một sự kiện</b>.
+          </p>
           <div className="pad">
             <label className="field">
               <span>Sinh viên</span>
@@ -90,7 +100,7 @@ export function RegistrationPortal({ api, scenario, catalog }: { api: string; sc
                             type="button"
                             className="btn btn-quiet"
                             disabled={busy !== null}
-                            title="Phát student.dropped – chỉ subscriber có binding khớp mới nhận"
+                            title="Hủy đăng ký học phần này: phát sự kiện student.dropped – chỉ hệ thống có đăng ký khớp mới nhận"
                             onClick={() => send(`d-${c.id}`, { type: "dropped", student_id: student, course_id: c.id })}
                           >
                             {busy === `d-${c.id}` ? "…" : "Hủy"}
@@ -112,23 +122,29 @@ export function RegistrationPortal({ api, scenario, catalog }: { api: string; sc
             </table>
           </div>
           <div className="pad">
+            <p className="field-label">Gửi nhiều một lúc</p>
             <div className="row-actions">
               <button type="button" className="btn btn-primary" disabled={busy !== null} onClick={() => send("n12", { n: 12 })}>
                 {busy === "n12" ? "Đang gửi…" : "Gửi 12 lượt"}
               </button>
               <button type="button" className="btn" disabled={busy !== null} onClick={() => send("n6", { n: 6 })}>
-                {busy === "n6" ? "…" : "6 lượt"}
+                {busy === "n6" ? "…" : "Gửi 6 lượt"}
               </button>
               <button
                 type="button"
                 className="btn btn-danger"
                 disabled={busy !== null}
                 onClick={() => send("bad", { bad_only: true })}
-                title="1 thông điệp thiếu trường bắt buộc: consumer từ chối, thông điệp sang dead-letter queue"
+                title="1 thông điệp thiếu trường bắt buộc: bên nhận từ chối, thông điệp sang hộp lỗi (dead-letter queue)"
               >
-                {busy === "bad" ? "…" : "Thông điệp lỗi"}
+                {busy === "bad" ? "…" : "Gửi thông điệp lỗi"}
               </button>
             </div>
+            <p className="portal-hint tight">
+              {pubsub
+                ? "Gửi 6 lượt: mỗi hệ thống nhận một bản sao. Thông điệp lỗi: các bên nhận từ chối, chuyển vào hộp lỗi."
+                : "Gửi 12 lượt: xem 3 worker chia nhau làm. Thông điệp lỗi: worker từ chối, chuyển vào hộp lỗi."}
+            </p>
             {msg && <p className={msg.ok ? "toast ok" : "toast bad"}>{msg.text}</p>}
           </div>
         </>

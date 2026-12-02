@@ -5,6 +5,7 @@ import { AnalyticsApp, FinanceApp, NotificationApp } from "@/components/apps";
 import { CampusMap } from "@/components/CampusMap";
 import { EventFeed } from "@/components/EventFeed";
 import { FlowDiagram } from "@/components/FlowDiagram";
+import { Narration } from "@/components/Narration";
 import { PubSubBoard } from "@/components/PubSubBoard";
 import { RegistrationPortal } from "@/components/RegistrationPortal";
 import { Topology } from "@/components/Topology";
@@ -40,32 +41,32 @@ const SCENARIOS: Record<
     rule: "mỗi thông điệp → đúng một worker",
     lead: "Academic gửi vào một queue finance.work; ba Finance Worker cùng đọc và chia nhau lập hóa đơn.",
     observe: [
-      "Mỗi chấm từ finance.work chỉ tới một worker; cột “Lập bởi” trong bảng hóa đơn cho biết worker nào.",
-      "Prefetch = 1: mỗi worker giữ tối đa một thông điệp chưa ack, nên Unacked không vượt 3.",
-      "Worker chết khi chưa ack thì thông điệp quay lại queue (chấm vàng). Nếu nó đã kịp lập hóa đơn, Finance nhận ra event_id và không lập trùng.",
+      "Mỗi hình chạy ra từ finance.work chỉ tới một worker; cột “Lập bởi” trong bảng hóa đơn cho biết worker nào làm.",
+      "Mỗi worker chỉ nhận việc mới khi đã làm xong việc cũ (prefetch = 1), nên “đang xử lý dở” không vượt quá 3.",
+      "Worker dừng giữa chừng (chưa báo xong) thì thông điệp quay lại hàng đợi và được giao cho worker khác (hình vuông ■). Nếu nó đã kịp lập hóa đơn, Finance nhận ra mã sự kiện và không lập trùng.",
     ],
     faults: [
       {
         title: "Worker chết khi đang xử lý",
-        how: "Bấm “Gửi 12 lượt”, rồi ngay lập tức giết W1. Thông điệp W1 đang giữ được giao cho worker khác; số Giao lại tăng.",
+        how: "Bấm “Gửi 12 lượt”, rồi ngay lập tức tắt đột ngột W1. Thông điệp W1 đang làm được giao cho worker khác; số “được giao lại” tăng.",
         vps: "pm2 sendSignal SIGKILL thht27-W1",
         local: "scripts/stop.sh -9 W1",
       },
       {
         title: "Chưa có worker nào",
-        how: "Tắt cả ba worker rồi gửi: Ready của finance.work tăng dần. Bật lại: worker xử lý hết phần tồn.",
+        how: "Tắt cả ba worker rồi gửi: số “chờ” của finance.work tăng dần, thông điệp không mất. Bật lại: worker xử lý hết phần tồn.",
         vps: "pm2 stop thht27-W1 thht27-W2 thht27-W3",
         local: "scripts/stop.sh W1 W2 W3",
       },
       {
         title: "RabbitMQ ngừng hẳn",
-        how: "Dừng broker rồi bấm Đăng ký: Academic vẫn nhận (ghi CSDL + outbox), số Outbox tăng. Bật lại: relay gửi bù, worker tự kết nối lại.",
+        how: "Dừng RabbitMQ rồi bấm Đăng ký: Academic vẫn nhận (ghi CSDL + outbox), số “chờ gửi bù” tăng. Bật lại: Academic gửi bù, worker tự kết nối lại.",
         vps: "docker stop nmtht-rabbitmq · docker start nmtht-rabbitmq",
         local: "docker compose stop rabbitmq · docker compose start rabbitmq",
       },
       {
         title: "Thông điệp sai hợp đồng",
-        how: "Bấm “Thông điệp lỗi”: worker từ chối, thông điệp vào academic.dead-letter, không thử lại vô ích.",
+        how: "Bấm “Gửi thông điệp lỗi”: worker từ chối, thông điệp vào hộp lỗi academic.dead-letter (hình ✕), không thử lại vô ích.",
       },
     ],
   },
@@ -75,14 +76,14 @@ const SCENARIOS: Record<
     rule: "mỗi subscriber đăng ký → một bản sao",
     lead: "Academic gửi lên exchange topic academic.events; mỗi ứng dụng có queue riêng và chỉ nhận loại sự kiện mình đã đăng ký.",
     observe: [
-      "Một sự kiện được chép vào mọi queue có binding khớp routing key; mỗi ứng dụng xử lý bản sao của mình.",
-      "Bấm “Hủy”: chấm tím (student.dropped) tới Finance, Notification, Analytics nhưng không tới Game, vì Game chỉ bind student.enrolled.",
-      "Academic không biết có bao nhiêu subscriber: Game được thêm sau mà không sửa một dòng nào của Academic.",
+      "Một sự kiện được chép vào hộp (queue) của mọi hệ thống có đăng ký khớp; mỗi hệ thống xử lý bản sao của mình.",
+      "Bấm “Hủy”: sự kiện hủy (hình tròn rỗng ○) tới Finance, Notification, Analytics nhưng không tới Game, vì Game chỉ đăng ký nhận student.enrolled.",
+      "Academic không biết có bao nhiêu bên nhận: Game được thêm sau mà không sửa một dòng nào của Academic.",
     ],
     faults: [
       {
         title: "Subscriber tạm tắt",
-        how: "Tắt Notification rồi đăng ký vài lượt: ô Notification chuyển “đang tắt”, Ready của notification.events tăng. Bật lại: hộp thư nhận đủ.",
+        how: "Tắt Notification rồi đăng ký vài lượt: ô Notification chuyển “đang tắt”, số “chờ” của notification.events tăng. Bật lại: hộp thư nhận đủ.",
         vps: "pm2 stop thht27-notification",
         local: "scripts/stop.sh notification",
       },
@@ -92,7 +93,7 @@ const SCENARIOS: Record<
       },
       {
         title: "Thông điệp sai hợp đồng",
-        how: "Bấm “Thông điệp lỗi”: mỗi subscriber từ chối bản sao của mình, dead-letter tăng theo số queue nhận.",
+        how: "Bấm “Gửi thông điệp lỗi”: mỗi bên nhận từ chối bản sao của mình, hộp lỗi tăng theo số hệ thống nhận.",
       },
     ],
   },
@@ -111,14 +112,25 @@ export default function Dashboard() {
   const [scenario, setScenario] = useState<Scenario>("work");
   const [tab, setTab] = useState<Tab>("check");
   const [present, setPresent] = useState(false);
+  const [guide, setGuide] = useState(true);
   useEffect(() => {
     if (window.location.hash === "#ii") setScenario("pubsub");
     try {
       setPresent(window.localStorage.getItem("present") === "1");
+      setGuide(window.localStorage.getItem("guide") !== "0");
     } catch {
       // trình duyệt chặn lưu trữ: dùng mặc định
     }
   }, []);
+  const toggleGuide = () =>
+    setGuide((g) => {
+      try {
+        window.localStorage.setItem("guide", g ? "0" : "1");
+      } catch {
+        // bỏ qua
+      }
+      return !g;
+    });
   // Chế độ trình chiếu: phóng to cả trang để đọc được trên máy chiếu.
   useEffect(() => {
     document.documentElement.classList.toggle("present", present);
@@ -151,6 +163,9 @@ export default function Dashboard() {
                 <i />
                 {CONN_TEXT[conn]}
               </span>
+              <button type="button" aria-pressed={guide} title="Ẩn / hiện hướng dẫn 3 bước" onClick={toggleGuide}>
+                hướng dẫn
+              </button>
               <button type="button" aria-pressed={present} title="Phóng to cả trang 125% cho máy chiếu" onClick={() => setPresent((p) => !p)}>
                 trình chiếu
               </button>
@@ -164,9 +179,25 @@ export default function Dashboard() {
           </div>
           <h1>Một lượt đăng ký, bốn hệ thống cùng biết</h1>
           <p className="dek">
-            Academic phát sự kiện qua RabbitMQ thay vì gọi thẳng từng hệ thống. Cùng một broker có hai cách phân phối: chia việc
-            cho nhiều worker, hoặc phát bản sao cho từng ứng dụng đã đăng ký.
+            Mô phỏng tích hợp hệ thống bằng RabbitMQ. Khi sinh viên đăng ký học phần, Academic không gọi thẳng từng hệ thống mà gửi
+            một <b>thông điệp</b>; Finance (học phí), Notification (thông báo), Analytics (thống kê) và Game tự nhận rồi cập nhật.
           </p>
+          {guide && (
+          <ol className="guide" aria-label="Cách dùng trang này">
+            <li>
+              <b>Chọn cách gửi</b>
+              <span>(i) Hàng đợi: mỗi việc chỉ một worker làm. (ii) Phát cho người đăng ký: mỗi hệ thống nhận một bản sao.</span>
+            </li>
+            <li>
+              <b>Bấm gửi ở khung Academic</b>
+              <span>Đăng ký hoặc hủy một học phần, hoặc gửi nhiều lượt một lúc.</span>
+            </li>
+            <li>
+              <b>Xem kết quả</b>
+              <span>Hình chạy trên sơ đồ là thông điệp đang đi. Khung “Vừa xảy ra” kể lại từng bước bằng lời.</span>
+            </li>
+          </ol>
+          )}
         </header>
 
         <nav className="scenario-tabs" role="tablist" aria-label="Chọn kịch bản">
@@ -216,41 +247,74 @@ export default function Dashboard() {
             <div className="stage-note">
               <span className="legend" aria-label="Chú thích">
                 <span>
-                  <i className="dot dot-enrolled" />
+                  <i className="g g-enrolled" />
                   đăng ký
                 </span>
                 {scenario === "pubsub" && (
                   <span>
-                    <i className="dot dot-dropped" />
+                    <i className="g g-dropped" />
                     hủy
                   </span>
                 )}
                 <span>
-                  <i className="dot dot-again" />
-                  giao lại
+                  <i className="g g-again" />
+                  được giao lại
                 </span>
                 <span>
-                  <i className="dot dot-reject" />
-                  từ chối → dead-letter ({dlq})
+                  <i className="g g-reject">✕</i>
+                  bị từ chối → hộp lỗi ({dlq})
                 </span>
-                <span className="muted">Mỗi chấm là một dòng nhật ký thật; số trong queue đọc từ RabbitMQ mỗi giây.</span>
+                <span>
+                  <i className="g g-ready" />
+                  ô chờ
+                </span>
+                <span>
+                  <i className="g g-unacked" />
+                  ô đang xử lý
+                </span>
               </span>
+              <span className="muted">Mỗi hình chạy là một thông điệp thật (một dòng nhật ký); số trong hàng đợi đọc từ RabbitMQ mỗi giây.</span>
             </div>
           </div>
         </section>
 
+        <Narration records={records} scenario={scenario} queues={queueMap} outboxPending={outboxPending} catalog={catalog} />
+
         <dl className="ticker">
-          <Stat label="sự kiện đã gửi" value={k.published} />
-          <Stat label={scenario === "work" ? "đã xử lý (ack)" : "bản sao đã xử lý"} value={k.processed} />
-          <Stat label="ready – đang chờ" value={k.ready} />
-          <Stat label="unacked – đang xử lý" value={k.unacked} />
-          <Stat label="giao lại" value={k.redelivered} warn={k.redelivered > 0} />
+          <Stat label="đã gửi" hint="Số sự kiện Academic đã gửi lên RabbitMQ (published)" value={k.published} />
+          <Stat
+            label={scenario === "work" ? "đã xử lý xong" : "bản sao đã xử lý"}
+            hint="Bên nhận xử lý xong và báo cho RabbitMQ (ack)"
+            value={k.processed}
+          />
+          <Stat label="chờ trong hàng đợi" hint="Ready: thông điệp chưa giao cho bên nhận nào" value={k.ready} />
+          <Stat label="đang xử lý dở" hint="Unacked: đã giao, bên nhận chưa báo xong" value={k.unacked} />
+          <Stat
+            label="được giao lại"
+            hint="Bên nhận trước dừng khi chưa báo xong, RabbitMQ giao cho bên khác (redelivered)"
+            value={k.redelivered}
+            warn={k.redelivered > 0}
+          />
           {scenario === "work" ? (
-            <Stat label="trùng bị chặn" value={k.duplicates} />
+            <Stat
+              label="trùng bị chặn"
+              hint="Nhận lại thông điệp đã xử lý; Finance nhận ra theo mã sự kiện, không lập hóa đơn lần hai"
+              value={k.duplicates}
+            />
           ) : (
-            <Stat label="subscriber online" value={`${online}/${subQueues.length}`} warn={online < subQueues.length} />
+            <Stat
+              label="bên nhận đang bật"
+              hint="Số hàng đợi *.events đang có bên nhận kết nối"
+              value={`${online}/${subQueues.length}`}
+              warn={online < subQueues.length}
+            />
           )}
-          <Stat label="outbox chờ gửi" value={outboxPending < 0 ? "–" : outboxPending} warn={outboxPending > 0} />
+          <Stat
+            label="chờ gửi bù (outbox)"
+            hint="Đăng ký Academic đã lưu nhưng chưa gửi được lên RabbitMQ"
+            value={outboxPending < 0 ? "–" : outboxPending}
+            warn={outboxPending > 0}
+          />
         </dl>
 
         <section className="notes">
@@ -332,9 +396,9 @@ export default function Dashboard() {
   );
 }
 
-function Stat({ label, value, warn }: { label: string; value: number | string; warn?: boolean }) {
+function Stat({ label, hint, value, warn }: { label: string; hint?: string; value: number | string; warn?: boolean }) {
   return (
-    <div className={warn ? "warn" : undefined}>
+    <div className={warn ? "warn" : undefined} title={hint}>
       <dt>{label}</dt>
       <dd>{value}</dd>
     </div>

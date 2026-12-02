@@ -88,14 +88,15 @@ export function CampusMap({ records }: { records: EvRecord[] }) {
           </g>
         ))}
         {placed.map(({ r, x, y }) => {
-          const h = hue(r.student_id ?? r.event_id);
+          // Trang chỉ dùng đen trắng: mỗi sinh viên một sắc xám (độ sáng suy ra từ mã sinh viên).
+          const tone = 12 + (hue(r.student_id ?? r.event_id) % 5) * 10;
           const style = { "--fx": `${GATE.x - x}px`, "--fy": `${GATE.y - y}px` } as CSSProperties;
           return (
             <g key={r.event_id} transform={`translate(${x} ${y})`}>
               <g className="walker" style={style}>
                 <title>{`${r.student_id} → ${r.course_id} (${r.event_id})`}</title>
-                <circle cy={-17} r={5} fill={`hsl(${h} 40% 55%)`} />
-                <rect x={-5} y={-11} width={10} height={13} rx={3} fill={`hsl(${h} 35% 40%)`} />
+                <circle cy={-17} r={5} fill={`hsl(0 0% ${tone + 18}%)`} stroke="#111" strokeWidth={1} />
+                <rect x={-5} y={-11} width={10} height={13} rx={3} fill={`hsl(0 0% ${tone}%)`} />
                 <text y={11} textAnchor="middle" className="walker-label">
                   {r.student_id}
                 </text>

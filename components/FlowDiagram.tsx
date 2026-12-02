@@ -2,8 +2,8 @@
 
 // Sơ đồ luồng thông điệp theo thời gian thực: mỗi bản ghi MỚI trong nhật ký sinh ra một "gói tin"
 // chạy trên đường tương ứng (Academic → broker, broker → consumer, queue → dead-letter).
-// Màu gói tin theo loại sự kiện: đăng ký (xanh), hủy (tím); giao lại (vàng); bị từ chối (đỏ).
-// Số liệu trên các ô lấy từ nhật ký (đã xử lý) và từ RabbitMQ Management API (Ready / Unacked / Consumer).
+// Trang chỉ dùng đen trắng, nên loại gói tin phân biệt bằng HÌNH: ● đăng ký, ○ hủy, ■ giao lại, ✕ bị từ chối.
+// Số liệu trên các ô lấy từ nhật ký (đã xử lý) và từ RabbitMQ Management API (chờ / đang xử lý / kết nối).
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { type Scenario, seqOf } from "@/lib/derive";
@@ -243,16 +243,16 @@ export function FlowDiagram({
         )}
 
         {/* ---- Academic ---- */}
-        <NodeBox box={lay.academic} kind="producer" title="Academic" tag="producer"
-          state={outboxPending > 0 ? "busy" : undefined}
-          sub={outboxPending > 0 ? `outbox: ${outboxPending} chờ gửi bù` : "CSDL + outbox → relay"}>
+        <NodeBox box={lay.academic} kind="producer" title="Academic" tag="bên gửi"
+          state={outboxPending > 0 ? "busy" : undefined} warn={outboxPending > 0}
+          sub={outboxPending > 0 ? `outbox: ${outboxPending} chờ gửi bù` : "nơi sinh viên đăng ký"}>
           <tspan className="node-big">{stats.published}</tspan>
-          <tspan className="node-dim"> sự kiện đã gửi</tspan>
+          <tspan className="node-dim"> đã gửi</tspan>
         </NodeBox>
 
         {/* ---- Broker ---- */}
         {scenario === "work" ? (
-          <QueueBox box={lay.broker} name="finance.work" sub="1 queue chung · durable · prefetch 1" q={brokerQueue} big />
+          <QueueBox box={lay.broker} name="finance.work" sub={`hàng đợi chung của ${names.length} worker`} q={brokerQueue} big />
         ) : (
           <ExchangeShape box={lay.broker} />
         )}
@@ -270,8 +270,8 @@ export function FlowDiagram({
             const seq = holding ? seqOf(holding) : "";
             return (
               <NodeBox key={c.name} box={c.box} kind="consumer" title={`Worker ${c.name}`}
-                tag={lost ? "chết?" : busy ? "đang xử lý" : "finance"} warn={lost || busy}
-                sub={lost ? `#${seq} đã chuyển cho ${takenBy}` : busy ? `đang giữ #${seq} (chưa ack)` : "đọc chung finance.work"}
+                tag={lost ? "dừng giữa chừng" : busy ? "đang làm" : "bên nhận"} warn={lost || busy}
+                sub={lost ? `#${seq} đã chuyển cho ${takenBy}` : busy ? `đang làm #${seq}, chưa báo xong` : "lập hóa đơn học phí"}
                 state={lost ? "off" : busy ? "busy" : undefined}>
                 <tspan className="node-big">{stats.done.get(c.name) ?? 0}</tspan>
                 <tspan className="node-dim"> đã xử lý</tspan>
@@ -286,7 +286,7 @@ export function FlowDiagram({
             <g key={c.name}>
               <QueueBox box={c.queue!} name={queueName} q={q} keys={keysOf(queueName)} />
               <NodeBox box={c.box} kind="consumer" title={SUB_LABEL[c.name] ?? c.name}
-                tag={off ? "đang tắt" : undefined} warn={off} sub={`subscriber · ${SUB_ROLE[c.name] ?? c.name}`}
+                tag={off ? "đang tắt" : "bên nhận"} warn={off} sub={SUB_ROLE[c.name] ?? c.name}
                 state={off ? "off" : busy ? "busy" : undefined}>
                 <tspan className="node-big">{stats.done.get(c.name) ?? 0}</tspan>
                 <tspan className="node-dim"> đã xử lý</tspan>
@@ -297,13 +297,14 @@ export function FlowDiagram({
 
         {/* ---- Dead-letter ---- */}
         <NodeBox box={lay.dlq} kind="dlq" title="academic.dead-letter" compact>
-          <tspan className="node-dim">bị từ chối, chờ kiểm tra: </tspan>
+          <tspan className="node-dim">hộp lỗi · đang giữ: </tspan>
           <tspan className="node-strong">{dlq?.messages_ready ?? 0}</tspan>
         </NodeBox>
 
         {/* ---- Gói tin đang chạy ---- */}
         {packets.map((p) => (
-          <circle key={p.id} r={4.5} className={`packet packet-${p.kind}`}>
+          <g key={p.id} className={`packet packet-${p.kind}`}>
+            <PacketShape kind={p.kind} />
             <animateMotion
               dur="0.95s"
               fill="freeze"
@@ -317,11 +318,25 @@ export function FlowDiagram({
                 }
               }}
             />
-          </circle>
+          </g>
         ))}
       </svg>
     </div>
   );
+}
+
+/** Hình của gói tin, tâm ở (0, 0): ● đăng ký, ○ hủy, ■ giao lại, ✕ bị từ chối. */
+function PacketShape({ kind }: { kind: PacketKind }) {
+  switch (kind) {
+    case "dropped":
+      return <circle r={5} className="pk-hollow" />;
+    case "again":
+      return <rect x={-5} y={-5} width={10} height={10} className="pk-fill" />;
+    case "reject":
+      return <path d="M -5 -5 L 5 5 M 5 -5 L -5 5" className="pk-x" />;
+    default:
+      return <circle r={5} className="pk-fill" />;
+  }
 }
 
 function NodeBox({
@@ -395,6 +410,7 @@ function QueueBox({
   const pillW = label ? Math.min(150, label.length * 6.6 + 18) : 0;
   return (
     <g transform={`translate(${box.x} ${box.y})`} className="node node-broker">
+      <title>{`Hàng đợi ${name}: “chờ” = thông điệp chưa giao cho ai (Ready); “đang xử lý” = đã giao, bên nhận chưa báo xong (Unacked); “kết nối” = số tiến trình đang đọc hàng đợi (Consumer).`}</title>
       <rect width={box.w} height={box.h} rx={8} className="node-bg" />
       <rect x={14} y={(big ? 26 : 23) - 9} width={8} height={8} rx={2} className="marker-broker" />
       <text x={30} y={big ? 26 : 23} className="node-title mono-title">
@@ -402,7 +418,7 @@ function QueueBox({
       </text>
       {big && (
         <text x={box.w - 12} y={25} textAnchor="end" className="node-tag">
-          queue
+          hàng đợi
         </text>
       )}
       {label && (
@@ -423,11 +439,11 @@ function QueueBox({
         <rect key={i} x={14 + i * (slotW + 4)} y={big ? 62 : 38} width={slotW} height={big ? 22 : 13} rx={2} className={`slot slot-${c}`} />
       ))}
       <text x={14} y={box.h - (big ? 16 : 13)} className="node-line">
-        <tspan className="node-dim">Ready </tspan>
+        <tspan className="node-dim">chờ </tspan>
         <tspan className="node-strong">{ready}</tspan>
-        <tspan className="node-dim"> · Unacked </tspan>
+        <tspan className="node-dim"> · đang xử lý </tspan>
         <tspan className="node-strong">{unacked}</tspan>
-        <tspan className="node-dim"> · Consumer </tspan>
+        <tspan className="node-dim"> · kết nối </tspan>
         <tspan className={q && q.consumers === 0 ? "node-warn" : "node-strong"}>{q?.consumers ?? "–"}</tspan>
       </text>
     </g>
@@ -441,14 +457,15 @@ function ExchangeShape({ box }: { box: Box }) {
   return (
     <g className="node node-broker node-exchange">
       <polygon points={pts} className="node-bg" />
+      <title>Exchange kiểu topic: nhận sự kiện từ Academic rồi chép một bản sao vào mọi hàng đợi có đăng ký (binding) khớp loại sự kiện.</title>
       <text x={x + w / 2} y={y + h / 2 - 8} textAnchor="middle" className="node-tag">
-        exchange · topic
+        bộ phân phối
       </text>
       <text x={x + w / 2} y={y + h / 2 + 14} textAnchor="middle" className="node-title mono-title">
         academic.events
       </text>
       <text x={x + w / 2} y={y + h + 20} textAnchor="middle" className="node-sub">
-        chép vào mọi queue có binding khớp key
+        chép bản sao cho ai đăng ký khớp
       </text>
     </g>
   );
