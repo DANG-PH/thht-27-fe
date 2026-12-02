@@ -37,63 +37,63 @@ const SCENARIOS: Record<
 > = {
   work: {
     no: "(i)",
-    name: "Hàng đợi chia việc",
-    rule: "mỗi thông điệp → đúng một worker",
-    lead: "Academic gửi vào một queue finance.work; ba Finance Worker cùng đọc và chia nhau lập hóa đơn.",
+    name: "Message Queue",
+    rule: "1 hàng đợi, 3 worker chia nhau xử lý",
+    lead: "Academic gửi vào hàng đợi finance.work. Ba Finance Worker cùng đọc hàng đợi này và lập hóa đơn.",
     observe: [
-      "Mỗi hình chạy ra từ finance.work chỉ tới một worker; cột “Lập bởi” trong bảng hóa đơn cho biết worker nào làm.",
-      "Mỗi worker chỉ nhận việc mới khi đã làm xong việc cũ (prefetch = 1), nên “đang xử lý dở” không vượt quá 3.",
-      "Worker dừng giữa chừng (chưa báo xong) thì thông điệp quay lại hàng đợi và được giao cho worker khác (hình vuông ■). Nếu nó đã kịp lập hóa đơn, Finance nhận ra mã sự kiện và không lập trùng.",
+      "Mỗi thông điệp từ finance.work chỉ đi tới một worker. Cột “Lập bởi” trong bảng hóa đơn ghi worker đã xử lý.",
+      "Prefetch = 1: worker chỉ nhận thông điệp mới sau khi xử lý xong thông điệp trước, nên “đang xử lý dở” tối đa là 3.",
+      "Worker dừng khi chưa ack thì thông điệp quay lại hàng đợi và được giao cho worker khác (hình ■). Nếu hóa đơn đã được lập, Finance nhận ra mã sự kiện và không lập lần hai.",
     ],
     faults: [
       {
         title: "Worker chết khi đang xử lý",
-        how: "Bấm “Gửi 12 lượt”, rồi ngay lập tức tắt đột ngột W1. Thông điệp W1 đang làm được giao cho worker khác; số “được giao lại” tăng.",
+        how: "Bấm “Gửi 12 lượt” rồi tắt W1 ngay. Thông điệp W1 đang xử lý được giao cho worker khác, số “được giao lại” tăng.",
         vps: "pm2 sendSignal SIGKILL thht27-W1",
         local: "scripts/stop.sh -9 W1",
       },
       {
         title: "Chưa có worker nào",
-        how: "Tắt cả ba worker rồi gửi: số “chờ” của finance.work tăng dần, thông điệp không mất. Bật lại: worker xử lý hết phần tồn.",
+        how: "Tắt cả ba worker rồi gửi: số “chờ” của finance.work tăng. Bật lại: worker xử lý hết các thông điệp đang chờ.",
         vps: "pm2 stop thht27-W1 thht27-W2 thht27-W3",
         local: "scripts/stop.sh W1 W2 W3",
       },
       {
         title: "RabbitMQ ngừng hẳn",
-        how: "Dừng RabbitMQ rồi bấm Đăng ký: Academic vẫn nhận (ghi CSDL + outbox), số “chờ gửi bù” tăng. Bật lại: Academic gửi bù, worker tự kết nối lại.",
+        how: "Dừng RabbitMQ rồi bấm Đăng ký: Academic vẫn lưu đăng ký vào outbox, số “chờ gửi bù” tăng. Bật lại: Academic gửi các thông điệp còn trong outbox, worker tự kết nối lại.",
         vps: "docker stop nmtht-rabbitmq · docker start nmtht-rabbitmq",
         local: "docker compose stop rabbitmq · docker compose start rabbitmq",
       },
       {
         title: "Thông điệp sai hợp đồng",
-        how: "Bấm “Gửi thông điệp lỗi”: worker từ chối, thông điệp vào hộp lỗi academic.dead-letter (hình ✕), không thử lại vô ích.",
+        how: "Bấm “Gửi thông điệp lỗi”: worker từ chối, thông điệp chuyển vào academic.dead-letter (hình ✕) và không được gửi lại.",
       },
     ],
   },
   pubsub: {
     no: "(ii)",
-    name: "Phát cho người đăng ký",
-    rule: "mỗi subscriber đăng ký → một bản sao",
-    lead: "Academic gửi lên exchange topic academic.events; mỗi ứng dụng có queue riêng và chỉ nhận loại sự kiện mình đã đăng ký.",
+    name: "Publish/Subscribe",
+    rule: "mỗi hệ thống có hàng đợi riêng, nhận bản sao",
+    lead: "Academic gửi lên exchange academic.events. Mỗi hệ thống có hàng đợi riêng và chỉ nhận loại sự kiện đã đăng ký (binding).",
     observe: [
-      "Một sự kiện được chép vào hộp (queue) của mọi hệ thống có đăng ký khớp; mỗi hệ thống xử lý bản sao của mình.",
-      "Bấm “Hủy”: sự kiện hủy (hình tròn rỗng ○) tới Finance, Notification, Analytics nhưng không tới Game, vì Game chỉ đăng ký nhận student.enrolled.",
-      "Academic không biết có bao nhiêu bên nhận: Game được thêm sau mà không sửa một dòng nào của Academic.",
+      "Một sự kiện được chép vào hàng đợi của mọi hệ thống có binding khớp; mỗi hệ thống xử lý bản sao của mình.",
+      "Bấm “Hủy”: sự kiện student.dropped (hình ○) tới Finance, Notification, Analytics, không tới Game vì Game chỉ đăng ký student.enrolled.",
+      "Game được thêm sau mà không sửa code Academic: Academic chỉ gửi lên exchange, không giữ danh sách bên nhận.",
     ],
     faults: [
       {
         title: "Subscriber tạm tắt",
-        how: "Tắt Notification rồi đăng ký vài lượt: ô Notification chuyển “đang tắt”, số “chờ” của notification.events tăng. Bật lại: hộp thư nhận đủ.",
+        how: "Tắt Notification rồi đăng ký vài lượt: ô Notification hiện “đang tắt”, số “chờ” của notification.events tăng. Bật lại: Notification xử lý hết.",
         vps: "pm2 stop thht27-notification",
         local: "scripts/stop.sh notification",
       },
       {
         title: "Lọc theo đăng ký",
-        how: "Chọn sinh viên, bấm “Hủy” một học phần, rồi mở tab Topology ở phần Phụ lục: chỉ queue có binding khớp student.dropped mới nhận.",
+        how: "Chọn sinh viên, bấm “Hủy” một học phần, rồi mở Phụ lục → topology: chỉ hàng đợi có binding khớp student.dropped mới nhận.",
       },
       {
         title: "Thông điệp sai hợp đồng",
-        how: "Bấm “Gửi thông điệp lỗi”: mỗi bên nhận từ chối bản sao của mình, hộp lỗi tăng theo số hệ thống nhận.",
+        how: "Bấm “Gửi thông điệp lỗi”: mỗi hệ thống từ chối bản sao của mình, academic.dead-letter tăng theo số hệ thống nhận.",
       },
     ],
   },
@@ -177,16 +177,16 @@ export default function Dashboard() {
               </a>
             </nav>
           </div>
-          <h1>Một lượt đăng ký, bốn hệ thống cùng biết</h1>
+          <h1>Đăng ký học phần qua RabbitMQ</h1>
           <p className="dek">
-            Mô phỏng tích hợp hệ thống bằng RabbitMQ. Khi sinh viên đăng ký học phần, Academic không gọi thẳng từng hệ thống mà gửi
-            một <b>thông điệp</b>; Finance (học phí), Notification (thông báo), Analytics (thống kê) và Game tự nhận rồi cập nhật.
+            Khi sinh viên đăng ký hoặc hủy học phần, Academic gửi một sự kiện lên RabbitMQ. Finance (học phí), Notification (thông
+            báo), Analytics (thống kê) và Game nhận sự kiện từ RabbitMQ; Academic không gọi trực tiếp hệ thống nào.
           </p>
           {guide && (
           <ol className="guide" aria-label="Cách dùng trang này">
             <li>
               <b>Chọn cách gửi</b>
-              <span>(i) Hàng đợi: mỗi việc chỉ một worker làm. (ii) Phát cho người đăng ký: mỗi hệ thống nhận một bản sao.</span>
+              <span>(i) Message Queue: mỗi thông điệp do một worker xử lý. (ii) Publish/Subscribe: mỗi hệ thống nhận một bản sao.</span>
             </li>
             <li>
               <b>Bấm gửi ở khung Academic</b>
@@ -194,7 +194,7 @@ export default function Dashboard() {
             </li>
             <li>
               <b>Xem kết quả</b>
-              <span>Hình chạy trên sơ đồ là thông điệp đang đi. Khung “Vừa xảy ra” kể lại từng bước bằng lời.</span>
+              <span>Theo dõi thông điệp trên sơ đồ. Khung “Vừa xảy ra” liệt kê các bước của lần gửi gần nhất.</span>
             </li>
           </ol>
           )}
@@ -273,7 +273,7 @@ export default function Dashboard() {
                   ô đang xử lý
                 </span>
               </span>
-              <span className="muted">Mỗi hình chạy là một thông điệp thật (một dòng nhật ký); số trong hàng đợi đọc từ RabbitMQ mỗi giây.</span>
+              <span className="muted">Hình chạy lấy từ nhật ký của các ứng dụng; số trong hàng đợi cập nhật từ RabbitMQ mỗi giây.</span>
             </div>
           </div>
         </section>
@@ -353,7 +353,7 @@ export default function Dashboard() {
 
         <div className="section-head">
           <h2>Phía nhận</h2>
-          <p>Mỗi ứng dụng dựng lại dữ liệu từ nhật ký của chính nó – không đọc CSDL của nhau.</p>
+          <p>Dữ liệu của từng hệ thống, lấy từ nhật ký của chính hệ thống đó.</p>
         </div>
         <div className={scenario === "work" ? "apps" : "apps pubsub"}>
           <FinanceApp records={records} scenario={scenario} catalog={catalog} />
@@ -389,8 +389,8 @@ export default function Dashboard() {
       </main>
 
       <footer className="foot">
-        Dữ liệu giả lập. Trình duyệt không kết nối RabbitMQ: mọi dữ liệu đi qua Dashboard API (Go, chỉ đọc), vốn đọc nhật ký
-        logs/*.jsonl và RabbitMQ Management API. Đối chiếu cùng quy tắc với công cụ cmd/verify.
+        Sinh viên và học phần là dữ liệu giả lập. Trình duyệt không kết nối RabbitMQ: trang lấy dữ liệu từ Dashboard API (Go, chỉ
+        đọc nhật ký logs/*.jsonl và RabbitMQ Management API). Bảng đối chiếu dùng cùng quy tắc với công cụ cmd/verify.
       </footer>
     </>
   );

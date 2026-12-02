@@ -465,7 +465,7 @@ function ExchangeShape({ box }: { box: Box }) {
         academic.events
       </text>
       <text x={x + w / 2} y={y + h + 20} textAnchor="middle" className="node-sub">
-        chép bản sao cho ai đăng ký khớp
+        chép theo binding
       </text>
     </g>
   );

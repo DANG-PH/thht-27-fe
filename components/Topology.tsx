@@ -15,7 +15,7 @@ export function Topology({ bindings, queues }: { bindings: BindingInfo[]; queues
   return (
     <div className="ev">
       <header>
-        <h4>Binding của exchange <code>academic.events</code> – đọc từ broker</h4>
+        <h4>Binding của exchange <code>academic.events</code> (đọc từ RabbitMQ)</h4>
         <p className="hint">
           Mỗi subscriber tự tạo queue và tự bind với mẫu nó cần. Exchange topic so khớp routing key (= loại sự kiện) với mẫu:{" "}
           <code>*</code> khớp đúng một từ, <code>#</code> khớp không hoặc nhiều từ.

@@ -121,8 +121,8 @@ export function Narration({
       mark: "done",
       text: (
         <>
-          Academic lưu {all.length === 1 ? "sự kiện" : `${all.length} sự kiện`} vào CSDL của chính nó (bảng <i>outbox</i>) và trả lời
-          trình duyệt ngay – không chờ các hệ thống khác.
+          Academic lưu {all.length === 1 ? "sự kiện" : `${all.length} sự kiện`} vào bảng <i>outbox</i> trong CSDL Academic và trả lời
+          trình duyệt (HTTP 202).
         </>
       ),
     });
@@ -134,7 +134,7 @@ export function Narration({
         mark: "done",
         text: (
           <>
-            Academic gửi lên RabbitMQ, vào <b>{target}</b>. RabbitMQ xác nhận đã nhận {all.length === 1 ? "" : `cả ${all.length} `}
+            Academic gửi {all.length === 1 ? "sự kiện" : `${all.length} sự kiện`} vào <b>{target}</b>; RabbitMQ xác nhận đã nhận
             (<i>publisher confirm</i>).
           </>
         ),
@@ -144,8 +144,8 @@ export function Narration({
         mark: "warn",
         text: (
           <>
-            RabbitMQ không trả lời: <b>{all.length - nPub}</b> thông điệp nằm chờ trong outbox của Academic. Đăng ký không bị mất – khi
-            RabbitMQ chạy lại, Academic tự gửi bù.
+            RabbitMQ không trả lời: <b>{all.length - nPub}</b> thông điệp còn trong outbox của Academic, sẽ được gửi khi RabbitMQ chạy
+            lại.
           </>
         ),
       });
@@ -175,13 +175,13 @@ export function Narration({
         }
         const split = [...perWorker.entries()]
           .sort(([a], [b]) => a.localeCompare(b))
-          .map(([w, n]) => `${w} làm ${n}`)
+          .map(([w, n]) => `${w} xử lý ${n}`)
           .join(", ");
         out.push({
           mark: done === valid.length ? "done" : "wait",
           text: (
             <>
-              Hàng đợi giao <b>mỗi thông điệp cho đúng một worker</b> đang rảnh
+              RabbitMQ chia thông điệp cho các worker, <b>mỗi thông điệp một worker</b>
               {split ? <>: {split}</> : null}
               {done < valid.length ? ` – đã xong ${done}/${valid.length}` : null}.
             </>
@@ -200,8 +200,7 @@ export function Narration({
             text: (
               <>
                 Thông điệp {again.map((x) => no(x.id)).join(", ")} được <b>giao lại</b>
-                {first ? `: ${first} dừng giữa chừng khi chưa báo xong (chưa ack)` : ""}, RabbitMQ chuyển cho {last ?? "worker khác"}. Không
-                mất việc nào.
+                {first ? `: ${first} dừng khi chưa ack` : ""}, RabbitMQ chuyển cho {last ?? "worker khác"}.
               </>
             ),
           });
@@ -214,17 +213,17 @@ export function Narration({
             mark: "done",
             text: (
               <>
-                {dup.map((x) => no(x.id)).join(", ")}: worker nhận lại nhưng thấy hóa đơn đã lập (nhận ra theo mã sự kiện) → bỏ qua,{" "}
-                <b>không lập trùng</b>.
+                {dup.map((x) => no(x.id)).join(", ")}: worker nhận lại thông điệp đã có hóa đơn (kiểm tra theo mã sự kiện) nên{" "}
+                <b>không lập hóa đơn lần hai</b>.
               </>
             ),
           });
         }
         if (twice > 0) {
-          out.push({ mark: "warn", text: <>{twice} sự kiện bị xử lý hai lần – hóa đơn bị lập trùng.</> });
+          out.push({ mark: "warn", text: <>{twice} sự kiện bị xử lý hai lần, hóa đơn bị lập trùng.</> });
         }
         if (done === valid.length && twice === 0) {
-          ending = "Kết quả: mỗi sự kiện được đúng một worker xử lý – không mất, không trùng.";
+          ending = `Kết quả: ${valid.length}/${valid.length} sự kiện đã xử lý, không sự kiện nào bị xử lý hai lần.`;
         }
       }
     } else if (valid.length > 0) {
@@ -238,12 +237,12 @@ export function Narration({
         const at = subscriptionAt(s, valid[0].ts);
         const name = APP_NAME[s.service] ?? s.service;
         if (!at.joined) {
-          rows.push({ mark: "skip", name, text: "bật sau lần gửi này – không có bản sao (đúng thiết kế)" });
+          rows.push({ mark: "skip", name, text: "bật sau lần gửi này nên không có bản sao" });
           continue;
         }
         const want = valid.filter((e) => expects(s, { ts: e.ts, eventType: e.type }));
         if (want.length === 0) {
-          rows.push({ mark: "skip", name, text: `không nhận – chỉ đăng ký “${at.binding}”` });
+          rows.push({ mark: "skip", name, text: `không nhận, vì chỉ đăng ký “${at.binding}”` });
           skippedByBinding.push(APP_NAME[s.service]?.split(" ")[0] ?? s.service);
           continue;
         }
@@ -251,13 +250,13 @@ export function Narration({
         const q = queues.get(s.queue);
         const off = q ? q.consumers === 0 : false;
         if (got === want.length) {
-          rows.push({ mark: "done", name, text: `nhận và xử lý ${got === 1 ? "bản sao" : `${got}/${want.length} bản sao`} (đăng ký “${at.binding}”)` });
+          rows.push({ mark: "done", name, text: `đã xử lý ${got === 1 ? "bản sao" : `${got}/${want.length} bản sao`} (binding “${at.binding}”)` });
         } else if (off) {
           allDone = false;
           rows.push({
             mark: "warn",
             name,
-            text: `đang tắt – ${want.length - got} bản sao nằm chờ trong hộp ${s.queue}, bật lại sẽ nhận đủ`,
+            text: `đang tắt, ${want.length - got} bản sao đang chờ trong ${s.queue}`,
           });
         } else {
           allDone = false;
@@ -268,16 +267,18 @@ export function Narration({
         mark: allDone ? "done" : "wait",
         text: (
           <>
-            academic.events <b>chép một bản sao</b> vào hộp riêng của từng hệ thống có đăng ký khớp loại sự kiện “
-            {dropped ? "student.dropped" : "student.enrolled"}”:
+            academic.events <b>chép</b> sự kiện “{dropped ? "student.dropped" : "student.enrolled"}” vào hàng đợi của các hệ thống có
+            binding khớp:
           </>
         ),
         sub: rows,
       });
       if (allDone) {
         ending =
-          "Kết quả: mỗi hệ thống nhận đúng những sự kiện mình đăng ký" +
-          (skippedByBinding.length > 0 ? `; ${skippedByBinding.join(", ")} không nhận vì không đăng ký loại này.` : ".");
+          "Kết quả: các hệ thống đã xử lý đủ bản sao theo binding" +
+          (skippedByBinding.length > 0
+            ? `; ${skippedByBinding.join(", ")} không nhận vì không đăng ký ${dropped ? "student.dropped" : "loại sự kiện này"}.`
+            : ".");
       }
     }
 
@@ -291,8 +292,8 @@ export function Narration({
               mark: "done",
               text: (
                 <>
-                  Thông điệp lỗi bị {who.join(", ")} <b>từ chối</b> (thiếu thông tin bắt buộc) và chuyển vào hộp lỗi{" "}
-                  <b>academic.dead-letter</b> để người kiểm tra – không bị gửi đi gửi lại mãi.
+                  Thông điệp lỗi bị {who.join(", ")} <b>từ chối</b> (thiếu thông tin bắt buộc) và chuyển vào{" "}
+                  <b>academic.dead-letter</b> chờ kiểm tra.
                 </>
               ),
             }
@@ -311,8 +312,7 @@ export function Narration({
         </div>
         <div className="narr-body">
           <p>
-            Chưa có lần gửi nào ở cách này. Chọn sinh viên rồi bấm <b>Đăng ký</b> ở khung Academic – các bước sẽ được kể lại ở đây bằng
-            lời.
+            Chưa có lần gửi nào ở kịch bản này. Chọn sinh viên rồi bấm <b>Đăng ký</b> ở khung Academic; các bước xử lý sẽ hiện ở đây.
           </p>
         </div>
       </section>

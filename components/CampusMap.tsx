@@ -42,8 +42,8 @@ export function CampusMap({ records }: { records: EvRecord[] }) {
   return (
     <Panel title="Game" role="subscriber · thêm sau, không sửa Academic" meta={<code>student.enrolled</code>}>
       <p className="hint">
-        Chỉ bind <code>student.enrolled</code>: sự kiện hủy không bao giờ được chép vào <code>game.events</code>. Mỗi lượt đăng ký là
-        một nhân vật tới trước tòa nhà học phần.
+        Chỉ bind <code>student.enrolled</code> nên sự kiện hủy không được chép vào <code>game.events</code>. Mỗi lượt đăng ký là
+        một nhân vật đi tới tòa nhà của học phần.
       </p>
       {walkers.length === 0 && (
         <p className="empty">

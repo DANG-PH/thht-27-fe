@@ -56,7 +56,7 @@ export function PubSubBoard({ records }: { records: EvRecord[] }) {
   return (
     <div className="ev">
       <header>
-        <h4>Ma trận sự kiện × subscriber – lần gửi gần nhất</h4>
+        <h4>Lần gửi gần nhất, theo từng hệ thống nhận</h4>
         <p className="hint">
           ✓ đã xử lý · … đang xử lý · ✗ thiếu (subscriber đang tắt) · – không đăng ký loại này · · tham gia sau lần gửi.
         </p>

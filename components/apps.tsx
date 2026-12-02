@@ -116,8 +116,8 @@ export function FinanceApp({ records, scenario, catalog }: { records: EvRecord[]
       </div>
       {rows.length === 0 ? (
         <p className="empty">
-          Chưa có hóa đơn. Bấm “Đăng ký” ở cột Academic phía trên – mỗi lượt sẽ thành một hóa đơn ở đây
-          {work ? ", ghi rõ worker nào lập" : ""}.
+          Chưa có hóa đơn. Bấm “Đăng ký” ở khung Academic; mỗi lượt đăng ký tạo một hóa đơn
+          {work ? ", kèm tên worker đã lập" : ""}.
         </p>
       ) : (
         <div className="table-wrap">
@@ -196,8 +196,7 @@ export function NotificationApp({
       {off && (
         <div className="pad">
           <p className="banner warn">
-            Đang tắt – <b>{queue?.messages_ready ?? 0}</b> thông báo chờ trong <code>notification.events</code>. Bật lại sẽ
-            gửi đủ.
+            Đang tắt: <b>{queue?.messages_ready ?? 0}</b> thông báo chờ trong <code>notification.events</code>.
           </p>
         </div>
       )}

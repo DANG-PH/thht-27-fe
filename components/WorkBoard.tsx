@@ -75,7 +75,7 @@ export function WorkBoard({ records }: { records: EvRecord[] }) {
   return (
     <div className="ev">
       <header>
-        <h4>Mỗi worker một làn – lần gửi gần nhất</h4>
+        <h4>Lần gửi gần nhất, theo từng worker</h4>
         <p className="hint">
           Mỗi ô là một sự kiện. Cùng một sự kiện chỉ được <b>xong</b> ở một làn; ô bị gạch là worker chết trước khi ack, sự
           kiện đó hiện lại ở làn khác với dấu ↻.
