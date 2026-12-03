@@ -2295,3 +2295,10 @@ a.btn {
     border-top: 1px solid var(--rule);
   }
 }
+
+/* Chấm chạy trên hình minh họa trang Giới thiệu: ẩn khi người dùng bật "giảm chuyển động". */
+@media (prefers-reduced-motion: reduce) {
+  .fig-dot {
+    display: none;
+  }
+}
