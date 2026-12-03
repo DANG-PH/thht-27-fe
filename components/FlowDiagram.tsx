@@ -55,23 +55,43 @@ interface Layout {
   broker: Box; // queue finance.work hoặc exchange academic.events
   dlq: Box;
   consumers: { name: string; queue?: Box; box: Box }[];
+  zone: Box; // khung bao phần nằm trong RabbitMQ
+}
+
+// Hàng trên cùng dành cho nhãn 3 cột: Bên gửi · RabbitMQ · Bên nhận.
+const HEAD = 34;
+const down = (b: Box): Box => ({ ...b, y: b.y + HEAD });
+function withHead(l: Omit<Layout, "zone">, zoneX: number, zoneW: number): Layout {
+  return {
+    ...l,
+    H: l.H + HEAD,
+    academic: down(l.academic),
+    broker: down(l.broker),
+    dlq: down(l.dlq),
+    consumers: l.consumers.map((c) => ({ ...c, box: down(c.box), queue: c.queue && down(c.queue) })),
+    zone: { x: zoneX, y: HEAD - 8, w: zoneW, h: l.H + 2 },
+  };
 }
 
 function layoutWork(workers: string[]): Layout {
   const rowH = 100;
   const H = Math.max(360, workers.length * rowH + 40);
   const mid = H / 2 - 20;
-  return {
-    W: 1000,
-    H,
-    academic: { x: 20, y: mid - 54, w: 200, h: 108 },
-    broker: { x: 320, y: mid - 68, w: 270, h: 136 },
-    dlq: { x: 340, y: H - 70, w: 230, h: 54 },
-    consumers: workers.map((name, i) => ({
-      name,
-      box: { x: 756, y: 20 + i * rowH + (H - 40 - workers.length * rowH) / 2, w: 224, h: 84 },
-    })),
-  };
+  return withHead(
+    {
+      W: 1000,
+      H,
+      academic: { x: 20, y: mid - 54, w: 200, h: 108 },
+      broker: { x: 320, y: mid - 68, w: 270, h: 136 },
+      dlq: { x: 340, y: H - 70, w: 230, h: 54 },
+      consumers: workers.map((name, i) => ({
+        name,
+        box: { x: 756, y: 20 + i * rowH + (H - 40 - workers.length * rowH) / 2, w: 224, h: 84 },
+      })),
+    },
+    296,
+    318,
+  );
 }
 
 function layoutPubSub(subs: string[]): Layout {
@@ -79,18 +99,22 @@ function layoutPubSub(subs: string[]): Layout {
   const H = Math.max(440, subs.length * rowH + 110);
   const top = 16;
   const mid = top + (subs.length * rowH) / 2 - 8;
-  return {
-    W: 1000,
-    H,
-    academic: { x: 20, y: mid - 54, w: 186, h: 108 },
-    broker: { x: 246, y: mid - 50, w: 176, h: 100 },
-    dlq: { x: 224, y: H - 68, w: 220, h: 52 },
-    consumers: subs.map((name, i) => ({
-      name,
-      queue: { x: 458, y: top + i * rowH, w: 284, h: 86 },
-      box: { x: 768, y: top + i * rowH, w: 212, h: 86 },
-    })),
-  };
+  return withHead(
+    {
+      W: 1000,
+      H,
+      academic: { x: 20, y: mid - 54, w: 186, h: 108 },
+      broker: { x: 246, y: mid - 50, w: 176, h: 100 },
+      dlq: { x: 236, y: H - 68, w: 196, h: 52 },
+      consumers: subs.map((name, i) => ({
+        name,
+        queue: { x: 458, y: top + i * rowH, w: 284, h: 86 },
+        box: { x: 768, y: top + i * rowH, w: 212, h: 86 },
+      })),
+    },
+    226,
+    528,
+  );
 }
 
 function kindOf(r: EvRecord): PacketKind {
@@ -223,6 +247,22 @@ export function FlowDiagram({
 
         </defs>
         <rect width={lay.W} height={lay.H} fill="url(#dots)" />
+
+        {/* ---- Ba cột: Bên gửi · RabbitMQ · Bên nhận; khung bao phần nằm trong RabbitMQ ---- */}
+        <rect x={lay.zone.x} y={lay.zone.y} width={lay.zone.w} height={lay.zone.h} rx={12} className="mq-zone">
+          <title>Phần nằm trong RabbitMQ: hàng đợi, exchange và hàng đợi lỗi. Các ứng dụng ở hai bên chỉ nói chuyện với RabbitMQ.</title>
+        </rect>
+        <text x={lay.academic.x + lay.academic.w / 2} y={18} textAnchor="middle" className="col-head">
+          1 · Bên gửi
+        </text>
+        <text x={lay.zone.x + lay.zone.w / 2} y={18} textAnchor="middle" className="col-head">
+          2 · RabbitMQ (trung gian)
+        </text>
+        {lay.consumers[0] && (
+          <text x={lay.consumers[0].box.x + lay.consumers[0].box.w / 2} y={18} textAnchor="middle" className="col-head">
+            3 · Bên nhận
+          </text>
+        )}
 
         {/* ---- Đường nối ---- */}
         <path d={line(R(lay.academic), L(lay.broker))} className="edge" markerEnd="url(#arrow)" />
