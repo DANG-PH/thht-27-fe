@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { AnalyticsApp, FinanceApp, NotificationApp } from "@/components/apps";
 import { CampusMap } from "@/components/CampusMap";
+import { PageIntro } from "@/components/PageIntro";
 import { ScenarioTabs } from "@/components/ScenarioTabs";
 import { SiteFoot, SiteHeader } from "@/components/SiteHeader";
 import { StatusBanner, Ticker } from "@/components/Ticker";
@@ -34,14 +35,35 @@ export function AppsView() {
     <>
       <main className="page">
         <SiteHeader conn={conn} />
-        <div className="page-head">
-          <h1>Ứng dụng nhận</h1>
-          <p>
-            Dữ liệu của từng hệ thống nhận, lấy từ nhật ký của chính hệ thống
-            đó. Gửi thử ở trang <Link href="/demo">Thử demo</Link> rồi quay lại
-            đây.
-          </p>
-        </div>
+        <PageIntro
+          title="Ứng dụng nhận"
+          purpose={
+            <>
+              Xem mỗi hệ thống đã làm gì với tin nhận được từ trang{" "}
+              <Link href="/demo">Thử demo</Link>. Mỗi hệ thống tự ghi dữ liệu
+              của mình; trang này chỉ hiển thị lại.
+            </>
+          }
+          steps={[
+            "Gửi vài lượt ở trang Thử demo.",
+            "Quay lại đây, chọn đúng cách chuyển tin vừa dùng.",
+            "Xem hàng số tổng, rồi dữ liệu của từng hệ thống bên dưới.",
+          ]}
+          parts={[
+            [
+              "Hàng số trên cùng",
+              "bao nhiêu tin đã gửi, đã xử lý, đang chờ, được giao lại (rê chuột để xem giải thích)",
+            ],
+            [
+              "Từng hệ thống",
+              "Phòng tài chính: hóa đơn · Thông báo: thư gửi sinh viên · Thống kê: số liệu · Game: bản đồ",
+            ],
+            [
+              "Thử tình huống lỗi",
+              "cách tắt một phần mềm để xem hệ thống xử lý sự cố",
+            ],
+          ]}
+        />
         <ScenarioTabs scenario={scenario} choose={choose} />
         <StatusBanner conn={conn} queuesError={queuesError} />
 

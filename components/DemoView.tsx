@@ -7,6 +7,7 @@ import { useMemo } from "react";
 import { FlowDiagram } from "@/components/FlowDiagram";
 import { Narration } from "@/components/Narration";
 import { RegistrationPortal } from "@/components/RegistrationPortal";
+import { PageIntro } from "@/components/PageIntro";
 import { ScenarioTabs } from "@/components/ScenarioTabs";
 import { SiteFoot, SiteHeader } from "@/components/SiteHeader";
 import { StatusBanner } from "@/components/Ticker";
@@ -38,13 +39,23 @@ export function DemoView() {
     <>
       <main className="page">
         <SiteHeader conn={conn} />
-        <div className="page-head">
-          <h1>Thử demo</h1>
-          <p>
-            Chọn cách gửi, bấm “Đăng ký” và xem thông điệp đi qua RabbitMQ tới
-            các hệ thống nhận.
-          </p>
-        </div>
+        <PageIntro
+          title="Thử demo"
+          purpose="Tự tay gửi tin và nhìn tin đi qua RabbitMQ tới các hệ thống. Có hai cách chuyển tin để chọn: (i) chia việc cho nhiều worker, (ii) gửi bản sao cho từng hệ thống."
+          steps={[
+            "Chọn cách chuyển tin ở hai tab bên dưới.",
+            "Ở khung Phòng đào tạo (Academic) bên trái, chọn sinh viên rồi bấm “Đăng ký”.",
+            "Xem tin chạy trên sơ đồ từ trái sang phải, rồi đọc khung “Vừa xảy ra” dưới sơ đồ.",
+          ]}
+          parts={[
+            ["Khung Academic", "nơi bấm gửi tin (bên trái)"],
+            [
+              "Sơ đồ",
+              "tin đi từ bên gửi, qua RabbitMQ (khung nét đứt), tới các bên nhận",
+            ],
+            ["Vừa xảy ra", "các bước của lần gửi gần nhất, viết bằng lời"],
+          ]}
+        />
         <ScenarioTabs scenario={scenario} choose={choose} />
         <StatusBanner conn={conn} queuesError={queuesError} />
 

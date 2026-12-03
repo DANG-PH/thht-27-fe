@@ -1,4 +1,10 @@
-// Trang "Giới thiệu": trang này mô phỏng gì, vì sao cần RabbitMQ, hai cách chuyển thông điệp, các trang khác.
+// Trang "Giới thiệu" – viết cho người chưa biết gì, đọc từ trên xuống như một câu chuyện:
+//   1. Dự án làm gì (một câu đời thường).
+//   2. Khi sinh viên đăng ký học phần, những hệ thống nào cần biết (tên dễ hiểu trước, tên trong code sau).
+//   3. Vì sao cần RabbitMQ (hình so sánh gọi thẳng / gửi qua RabbitMQ).
+//   4. Hai cách RabbitMQ chuyển tin (hình (i) / (ii)).
+//   5. Tự thử: dẫn sang 3 trang còn lại.
+// Trang tĩnh, không cần dữ liệu từ máy chủ.
 
 import Link from "next/link";
 import {
@@ -9,6 +15,36 @@ import {
 } from "@/components/Figures";
 import { SiteFoot, SiteHeader } from "@/components/SiteHeader";
 
+// Các hệ thống trong mô phỏng: tên dễ hiểu, tên trong code, việc làm khi nhận tin.
+const SYSTEMS: { name: string; code: string; job: string; note?: string }[] = [
+  {
+    name: "Phòng đào tạo",
+    code: "Academic",
+    job: "Nơi sinh viên đăng ký hoặc hủy học phần. Đây là bên gửi tin.",
+  },
+  {
+    name: "Phòng tài chính",
+    code: "Finance",
+    job: "Nhận tin để lập hóa đơn học phí; nhận tin hủy thì hủy hóa đơn.",
+  },
+  {
+    name: "Thông báo",
+    code: "Notification",
+    job: "Nhận tin để gửi thư báo cho sinh viên: đăng ký thành công, đã hủy.",
+  },
+  {
+    name: "Thống kê",
+    code: "Analytics",
+    job: "Nhận mọi loại tin để đếm số sinh viên mỗi học phần và tổng học phí.",
+  },
+  {
+    name: "Bản đồ trường",
+    code: "Game",
+    job: "Mỗi lượt đăng ký hiện một nhân vật đi tới tòa nhà của học phần.",
+    note: "Nhóm thêm hệ thống này sau cùng để chứng minh hai yêu cầu của đề: gắn thêm một hệ thống nhận mới mà không sửa Phòng đào tạo, và mỗi hệ thống chỉ nhận loại tin mình đăng ký. Game chỉ đăng ký tin “đăng ký”, nên không nhận tin “hủy”.",
+  },
+];
+
 export function Home() {
   return (
     <>
@@ -16,64 +52,103 @@ export function Home() {
         <SiteHeader />
 
         <section className="hero">
+          <p className="hero-kicker">
+            Bài tập lớn · Nhập môn Tích hợp hệ thống · Chủ đề 07
+          </p>
           <h1>Đăng ký học phần qua RabbitMQ</h1>
           <p className="hero-text">
-            Khi sinh viên đăng ký học phần ở hệ thống <b>Academic</b>, bốn hệ
-            thống khác cần cập nhật: <b>Finance</b> lập hóa đơn học phí,{" "}
-            <b>Notification</b> gửi thông báo, <b>Analytics</b> làm thống kê,{" "}
-            <b>Game</b> cập nhật bản đồ trường. Trang này mô phỏng cách các hệ
-            thống đó trao đổi với nhau qua <b>RabbitMQ</b>.
+            Khi một sinh viên đăng ký học phần, nhiều bộ phận trong trường cần
+            biết ngay. Dự án mô phỏng cách phần mềm của các bộ phận đó nhận được
+            tin này thông qua <b>RabbitMQ</b> – một phần mềm trung gian chuyển
+            tin, giống như bưu điện.
+          </p>
+          <p className="hero-note">
+            Đây là trang mô phỏng để trình bày bài tập: dữ liệu sinh viên là dữ
+            liệu mẫu, không cần đăng nhập. Bấm thử là các phần mềm chạy thật
+            trên máy chủ và gửi tin cho nhau qua RabbitMQ.
           </p>
           <div className="hero-actions">
             <Link href="/demo" className="btn btn-primary btn-lg">
               Thử demo
             </Link>
+            <a href="#cau-chuyen" className="btn btn-lg">
+              Đọc giải thích
+            </a>
+          </div>
+        </section>
+
+        <section className="home-sec" id="cau-chuyen">
+          <h2>
+            <span className="sec-no">1</span>Khi sinh viên đăng ký học phần, ai
+            cần biết?
+          </h2>
+          <div className="systems">
+            {SYSTEMS.map((s, i) => (
+              <div
+                key={s.code}
+                className={
+                  i === 0 ? "sys sys-sender" : s.note ? "sys sys-wide" : "sys"
+                }
+              >
+                <p className="sys-name">
+                  {s.name} <span>· {s.code}</span>
+                </p>
+                <p className="sys-job">{s.job}</p>
+                {s.note && <p className="sys-note">{s.note}</p>}
+              </div>
+            ))}
           </div>
         </section>
 
         <section className="home-sec">
-          <h2>Vì sao cần RabbitMQ</h2>
+          <h2>
+            <span className="sec-no">2</span>Vì sao cần RabbitMQ?
+          </h2>
           <div className="compare">
             <figure>
               <FigDirect />
               <figcaption>
-                <b>Gọi thẳng từng hệ thống.</b> Một hệ thống đang tắt là việc
-                đăng ký bị lỗi; thêm một hệ thống mới thì phải sửa Academic.
+                <b>Phòng đào tạo gọi thẳng từng hệ thống.</b> Chỉ cần một hệ
+                thống đang tắt là việc đăng ký bị lỗi; mỗi lần thêm hệ thống mới
+                lại phải sửa phần mềm của phòng đào tạo.
               </figcaption>
             </figure>
             <figure>
               <FigBroker />
               <figcaption>
-                <b>Gửi qua RabbitMQ.</b> Academic gửi một lần. RabbitMQ giữ
-                thông điệp và chuyển tới từng hệ thống; hệ thống nào đang tắt
-                thì nhận khi bật lại.
+                <b>Gửi qua RabbitMQ.</b> Phòng đào tạo chỉ gửi tin một lần.
+                RabbitMQ giữ tin và chuyển tới từng hệ thống; hệ thống nào đang
+                tắt thì nhận khi bật lại.
               </figcaption>
             </figure>
           </div>
         </section>
 
         <section className="home-sec">
-          <h2>Hai cách RabbitMQ chuyển thông điệp</h2>
+          <h2>
+            <span className="sec-no">3</span>Hai cách RabbitMQ chuyển tin
+          </h2>
           <div className="compare">
             <figure>
               <FigQueue />
               <figcaption>
-                <b>(i) Message Queue.</b> Một hộp thư chung, ba worker Finance
-                cùng lấy thư ra xử lý. Mỗi thư chỉ một worker xử lý, nên thêm
-                worker thì xử lý nhanh hơn.
+                <b>(i) Message Queue – chia việc.</b> Một hộp thư chung, ba nhân
+                viên tài chính (worker) cùng lấy thư ra lập hóa đơn. Mỗi thư chỉ
+                một người xử lý, nên đông người thì xử lý nhanh hơn.
                 <Link href="/demo#i" className="fig-link">
-                  Thử kịch bản (i) →
+                  Thử cách (i) →
                 </Link>
               </figcaption>
             </figure>
             <figure>
               <FigPubSub />
               <figcaption>
-                <b>(ii) Publish/Subscribe.</b> RabbitMQ sao thông điệp cho mọi
-                hệ thống đã đăng ký nhận. Mỗi hệ thống chỉ nhận loại mình đăng
-                ký: Game nhận thông điệp “đăng ký” nhưng không nhận “hủy”.
+                <b>(ii) Publish/Subscribe – gửi bản sao.</b> RabbitMQ sao tin
+                cho mọi hệ thống đã đăng ký nhận. Mỗi hệ thống chỉ nhận loại tin
+                mình đăng ký: Game nhận tin “đăng ký” nhưng không nhận tin
+                “hủy”.
                 <Link href="/demo#ii" className="fig-link">
-                  Thử kịch bản (ii) →
+                  Thử cách (ii) →
                 </Link>
               </figcaption>
             </figure>
@@ -81,26 +156,28 @@ export function Home() {
         </section>
 
         <section className="home-sec">
-          <h2>Các trang</h2>
+          <h2>
+            <span className="sec-no">4</span>Tự thử
+          </h2>
           <ol className="page-list">
             <li>
               <Link href="/demo">Thử demo</Link>
               <span>
-                Bấm gửi và xem thông điệp đi qua RabbitMQ, kèm các bước xử lý
-                của lần gửi gần nhất.
+                Bấm “Đăng ký” và xem tin đi qua RabbitMQ tới các hệ thống, kèm
+                các bước xử lý được ghi lại bằng lời.
               </span>
             </li>
             <li>
               <Link href="/ung-dung">Ứng dụng nhận</Link>
               <span>
-                Hóa đơn, thông báo, thống kê, bản đồ của từng hệ thống; cách thử
-                các tình huống lỗi.
+                Xem mỗi hệ thống đã làm gì với tin nhận được: hóa đơn, thư báo,
+                số liệu thống kê, bản đồ.
               </span>
             </li>
             <li>
               <Link href="/bang-chung">Bằng chứng</Link>
               <span>
-                Đối chiếu kết quả theo quy tắc của cmd/verify, binding đọc từ
+                Phần dành cho người chấm: đối chiếu kết quả, cấu hình đọc từ
                 RabbitMQ, nhật ký gốc.
               </span>
             </li>
