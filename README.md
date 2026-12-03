@@ -59,16 +59,20 @@ Kiểm tra: chấm "trực tiếp" ở góc phải chuyển xanh, sơ đồ có 
 ## Cấu trúc
 
 ```
-app/dashboard.tsx              bố cục trang từ trên xuống: tab kịch bản; Academic + sơ đồ luồng; dải chỉ số;
-                               "Cần quan sát" / "Thử tình huống lỗi"; Phía nhận; Phụ lục (đối chiếu, topology, nhật ký)
-app/globals.css                toàn bộ giao diện: biến màu sáng/tối ở đầu file; màu chỉ mang nghĩa trạng thái
+app/page.tsx → components/Home.tsx            trang Giới thiệu (/): trang mô phỏng gì, hình minh họa (Figures.tsx)
+app/demo → components/DemoView.tsx            trang Thử demo: tab kịch bản, khung Academic, sơ đồ, "Vừa xảy ra" (Narration.tsx)
+app/ung-dung → components/AppsView.tsx        trang Ứng dụng nhận: dải chỉ số (Ticker.tsx), dữ liệu từng hệ thống, tình huống lỗi
+app/bang-chung → components/EvidenceView.tsx  trang Bằng chứng: đối chiếu, topology, nhật ký
+components/SiteHeader.tsx      thanh đầu trang, điều hướng 4 trang, chế độ trình chiếu
+lib/scenarios.ts, useScenario  nội dung hai kịch bản; nhớ kịch bản đang chọn khi chuyển trang
+app/globals.css                toàn bộ giao diện: bảng màu đen trắng ở đầu file, phần "hình thay màu" ở cuối
 components/Panel.tsx           khung chung của mọi khối
 app/api/*/route.ts             chỉ dùng khi chạy cùng máy với Dashboard: chuyển tiếp /api/*
 components/FlowDiagram.tsx     sơ đồ luồng – mỗi dòng nhật ký mới là một gói tin chạy trên sơ đồ
 components/RegistrationPortal  cổng Academic: Đăng ký, Hủy, 6/12 lượt, thông điệp lỗi
 components/apps.tsx            Finance (hóa đơn), Notification (hộp thư), Analytics (thống kê)
 components/CampusMap.tsx       Game (bản đồ trường)
-components/WorkBoard, PubSubBoard, Topology, EventFeed   ba tab phụ lục
+components/WorkBoard, PubSubBoard, Topology, EventFeed   ba tab của trang Bằng chứng
 lib/useEventStream.ts          kết nối SSE, giữ trạng thái
 lib/derive.ts, lib/topic.ts    tính toán từ nhật ký – cùng quy tắc với cmd/verify bên Go
 ```
