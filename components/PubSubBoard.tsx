@@ -105,7 +105,7 @@ export function PubSubBoard({ records }: { records: EvRecord[] }) {
           ))}
         </>
       ) : (
-        <p className="empty">Chưa có lần gửi nào ở kịch bản (ii).</p>
+        <p className="empty">Chưa có lần gửi nào ở Publish/Subscribe.</p>
       )}
     </div>
   );

@@ -68,7 +68,7 @@ export function Home() {
             trên máy chủ và gửi tin cho nhau qua RabbitMQ.
           </p>
           <div className="hero-actions">
-            <Link href="/demo" className="btn btn-primary btn-lg">
+            <Link href="/message-queue" className="btn btn-primary btn-lg">
               Thử demo
             </Link>
             <a href="#cau-chuyen" className="btn btn-lg">
@@ -135,7 +135,7 @@ export function Home() {
                 <b>(i) Message Queue – chia việc.</b> Một hộp thư chung, ba nhân
                 viên tài chính (worker) cùng lấy thư ra lập hóa đơn. Mỗi thư chỉ
                 một người xử lý, nên đông người thì xử lý nhanh hơn.
-                <Link href="/demo#i" className="fig-link">
+                <Link href="/message-queue" className="fig-link">
                   Thử cách (i) →
                 </Link>
               </figcaption>
@@ -147,7 +147,7 @@ export function Home() {
                 cho mọi hệ thống đã đăng ký nhận. Mỗi hệ thống chỉ nhận loại tin
                 mình đăng ký: Game nhận tin “đăng ký” nhưng không nhận tin
                 “hủy”.
-                <Link href="/demo#ii" className="fig-link">
+                <Link href="/pub-sub" className="fig-link">
                   Thử cách (ii) →
                 </Link>
               </figcaption>
@@ -161,17 +161,17 @@ export function Home() {
           </h2>
           <ol className="page-list">
             <li>
-              <Link href="/demo">Thử demo</Link>
+              <Link href="/message-queue">Message Queue</Link>
               <span>
-                Bấm “Đăng ký” và xem tin đi qua RabbitMQ tới các hệ thống, kèm
-                các bước xử lý được ghi lại bằng lời.
+                Bấm “Đăng ký”, xem ba worker chia nhau lấy tin và hóa đơn được
+                lập ra sao.
               </span>
             </li>
             <li>
-              <Link href="/ung-dung">Ứng dụng nhận</Link>
+              <Link href="/pub-sub">Publish/Subscribe</Link>
               <span>
-                Xem mỗi hệ thống đã làm gì với tin nhận được: hóa đơn, thư báo,
-                số liệu thống kê, bản đồ.
+                Một lượt đăng ký tới bốn hệ thống: hóa đơn, thư báo, thống kê,
+                bản đồ. Thử cả nút “Hủy”.
               </span>
             </li>
             <li>

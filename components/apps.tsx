@@ -90,9 +90,17 @@ export function FinanceApp({ records, scenario, catalog }: { records: EvRecord[]
   const work = scenario === "work";
   return (
     <Panel
-      title="Finance"
-      role={work ? "consumer · W1 W2 W3" : "subscriber"}
-      meta={work ? <span>CSDL hóa đơn, chống trùng theo event_id</span> : <code>student.*</code>}
+      title="Phòng tài chính"
+      role="Finance"
+      meta={
+        work ? (
+          <span>3 worker cùng lấy tin từ finance.work</span>
+        ) : (
+          <span>
+            nhận <code>student.*</code>
+          </span>
+        )
+      }
       flush
     >
       <div className="pad">
@@ -116,8 +124,7 @@ export function FinanceApp({ records, scenario, catalog }: { records: EvRecord[]
       </div>
       {rows.length === 0 ? (
         <p className="empty">
-          Chưa có hóa đơn. Bấm “Đăng ký” ở khung Academic; mỗi lượt đăng ký tạo một hóa đơn
-          {work ? ", kèm tên worker đã lập" : ""}.
+          Chưa có hóa đơn. Mỗi lượt đăng ký sẽ thành một hóa đơn ở đây{work ? ", kèm tên worker đã lập" : ""}.
         </p>
       ) : (
         <div className="table-wrap">
@@ -127,7 +134,7 @@ export function FinanceApp({ records, scenario, catalog }: { records: EvRecord[]
                 <th>Hóa đơn</th>
                 <th>Sinh viên · học phần</th>
                 <th className="right">Số tiền</th>
-                {work && <th>Lập bởi</th>}
+                {work && <th>Worker</th>}
                 <th>Trạng thái</th>
               </tr>
             </thead>
@@ -192,7 +199,16 @@ export function NotificationApp({
   const rows = processedBy(records, "pubsub", (r) => r.service === "notification").reverse();
   const off = queue ? queue.consumers === 0 : false;
   return (
-    <Panel title="Notification" role="subscriber" meta={<code>student.*</code>} flush>
+    <Panel
+      title="Thông báo"
+      role="Notification"
+      meta={
+        <span>
+          nhận <code>student.*</code>
+        </span>
+      }
+      flush
+    >
       {off && (
         <div className="pad">
           <p className="banner warn">
@@ -201,7 +217,7 @@ export function NotificationApp({
         </div>
       )}
       {rows.length === 0 ? (
-        <p className="empty">Chưa có thông báo. Mỗi lượt đăng ký hoặc hủy ở kịch bản (ii) tạo một thông báo cho sinh viên.</p>
+        <p className="empty">Chưa có thư nào. Mỗi lượt đăng ký hoặc hủy sẽ thành một thư gửi sinh viên.</p>
       ) : (
         <ul className="inbox">
           {rows.slice(0, 6).map((r) => {
@@ -252,7 +268,15 @@ export function AnalyticsApp({ records, catalog }: { records: EvRecord[]; catalo
   const courses = catalog?.courses.map((c) => c.id) ?? [...net.keys()].sort();
   const max = Math.max(1, ...net.values());
   return (
-    <Panel title="Analytics" role="subscriber" meta={<code>#</code>}>
+    <Panel
+      title="Thống kê"
+      role="Analytics"
+      meta={
+        <span>
+          nhận mọi tin <code>#</code>
+        </span>
+      }
+    >
       <div className="summary">
         <span>
           Đang đăng ký <b>{enrolled - dropped}</b>
@@ -285,7 +309,7 @@ export function AnalyticsApp({ records, catalog }: { records: EvRecord[]; catalo
           );
         })}
       </div>
-      <p className="hint">Binding # – nhận mọi loại sự kiện, kể cả loại thêm sau này.</p>
+      <p className="hint">Đăng ký nhận mọi loại tin (#), kể cả loại tin thêm sau này.</p>
     </Panel>
   );
 }

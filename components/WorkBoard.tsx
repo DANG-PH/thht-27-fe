@@ -91,7 +91,7 @@ export function WorkBoard({ records }: { records: EvRecord[] }) {
           <span className={pass ? "verdict ok" : "verdict pending"}>{pass ? "ĐẠT" : "đang xử lý"}</span>
         </p>
       ) : (
-        <p className="empty">Chưa có lần gửi nào ở kịch bản (i). Chọn kịch bản (i) rồi bấm gửi.</p>
+        <p className="empty">Chưa có lần gửi nào ở Message Queue.</p>
       )}
       <div className="lanes">
         {laneNames.map((name) => {

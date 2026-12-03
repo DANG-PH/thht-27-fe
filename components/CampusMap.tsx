@@ -40,16 +40,19 @@ export function CampusMap({ records }: { records: EvRecord[] }) {
   }
 
   return (
-    <Panel title="Game" role="subscriber · thêm sau, không sửa Academic" meta={<code>student.enrolled</code>}>
+    <Panel
+      title="Bản đồ trường"
+      role="Game"
+      meta={
+        <span>
+          chỉ nhận <code>student.enrolled</code>
+        </span>
+      }
+    >
       <p className="hint">
-        Chỉ bind <code>student.enrolled</code> nên sự kiện hủy không được chép vào <code>game.events</code>. Mỗi lượt đăng ký là
-        một nhân vật đi tới tòa nhà của học phần.
+        Mỗi lượt đăng ký thêm một nhân vật trước tòa nhà của học phần. Game không đăng ký nhận tin hủy, nên bấm
+        Hủy không làm nhân vật biến mất. Hệ thống này được thêm sau mà không sửa phòng đào tạo.
       </p>
-      {walkers.length === 0 && (
-        <p className="empty">
-          Chưa có nhân vật nào. Chạy <code>go run ./cmd/game-sub</code> rồi gửi sự kiện ở kịch bản (ii).
-        </p>
-      )}
       <svg className="campus" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Bản đồ trường">
         <rect x={0} y={0} width={W} height={H} className="ground" />
         <path d={`M ${GATE.x} ${GATE.y} L ${W - 20} ${GATE.y}`} className="road" />

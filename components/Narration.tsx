@@ -312,7 +312,7 @@ export function Narration({
         </div>
         <div className="narr-body">
           <p>
-            Chưa có lần gửi nào ở kịch bản này. Chọn sinh viên rồi bấm <b>Đăng ký</b> ở khung Academic; các bước xử lý sẽ hiện ở đây.
+            Chưa có lần gửi nào. Sau khi bấm <b>Đăng ký</b>, từng bước tin đi qua RabbitMQ sẽ được kể lại ở đây.
           </p>
         </div>
       </section>

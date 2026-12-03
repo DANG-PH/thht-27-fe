@@ -1,6 +1,7 @@
 "use client";
 
 // Thanh đầu trang dùng chung: tên đề tài, 4 trang, trạng thái kết nối, chế độ trình chiếu, link mã nguồn / báo cáo.
+// Trang 2 và 3 là hai cách chuyển tin mà đề yêu cầu, đặt tên đúng như trong đề.
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -10,8 +11,8 @@ import type { ConnState } from "@/lib/types";
 
 const PAGES: [string, string][] = [
   ["/", "Giới thiệu"],
-  ["/demo", "Thử demo"],
-  ["/ung-dung", "Ứng dụng nhận"],
+  ["/message-queue", "Message Queue"],
+  ["/pub-sub", "Publish/Subscribe"],
   ["/bang-chung", "Bằng chứng"],
 ];
 
@@ -39,7 +40,8 @@ export function SiteHeader({ conn }: { conn?: ConnState }) {
     <header className="site-head">
       <div className="mh-top">
         <Link href="/" className="brand">
-          Nhập môn Tích hợp hệ thống · Chủ đề 07
+          <b>Đăng ký học phần qua RabbitMQ</b>
+          <span>Nhập môn Tích hợp hệ thống · Chủ đề 07</span>
         </Link>
         <nav className="mh-nav" aria-label="Liên kết">
           {conn && (
@@ -88,10 +90,11 @@ export function SiteHeader({ conn }: { conn?: ConnState }) {
 export function SiteFoot() {
   return (
     <footer className="foot">
-      Sinh viên và học phần là dữ liệu giả lập. Trình duyệt không kết nối
-      RabbitMQ: trang lấy dữ liệu từ Dashboard API (Go, chỉ đọc nhật ký
-      logs/*.jsonl và RabbitMQ Management API). Bảng đối chiếu dùng cùng quy tắc
-      với công cụ cmd/verify.
+      <span>Sinh viên và học phần là dữ liệu mẫu, không cần đăng nhập.</span>
+      <span>
+        Các phần mềm chạy thật trên máy chủ và gửi tin cho nhau qua RabbitMQ; trang này chỉ hiển thị lại
+        nhật ký của chúng.
+      </span>
     </footer>
   );
 }

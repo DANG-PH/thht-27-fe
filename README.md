@@ -54,22 +54,25 @@ Vercel chỉ cho **chủ repo** import repo thuộc tài khoản cá nhân, nên
 2. **Environment Variables:** `NEXT_PUBLIC_API_URL` = `https://thht27.dangpham.id.vn` (không có `/` ở cuối).
 3. **Deploy.** Mỗi lần push lên `main`, Vercel tự deploy lại.
 
-Kiểm tra: chấm "trực tiếp" ở góc phải chuyển xanh, sơ đồ có số liệu. Nếu "mất kết nối" mãi: sai `NEXT_PUBLIC_API_URL` (sửa rồi **Redeploy**) hoặc backend trên VPS đang dừng.
+Kiểm tra: góc phải hiện "● đã kết nối máy chủ", sơ đồ có số liệu. Nếu "mất kết nối" mãi: sai `NEXT_PUBLIC_API_URL` (sửa rồi **Redeploy**) hoặc backend trên VPS đang dừng.
 
 ## Cấu trúc
 
 ```
 app/page.tsx → components/Home.tsx            trang Giới thiệu (/): trang mô phỏng gì, hình minh họa (Figures.tsx)
-app/demo → components/DemoView.tsx            trang Thử demo: tab kịch bản, khung Academic, sơ đồ, "Vừa xảy ra" (Narration.tsx)
-app/ung-dung → components/AppsView.tsx        trang Ứng dụng nhận: dải chỉ số (Ticker.tsx), dữ liệu từng hệ thống, tình huống lỗi
+app/message-queue, app/pub-sub → components/ScenarioView.tsx
+                               mỗi cách chuyển tin một trang, đọc từ trên xuống: khung gửi → sơ đồ + "Vừa xảy ra"
+                               (Narration.tsx) → kết quả ở bên nhận → tình huống lỗi
 app/bang-chung → components/EvidenceView.tsx  trang Bằng chứng: đối chiếu, topology, nhật ký
+next.config.ts                 /demo, /ung-dung (đường dẫn cũ) chuyển về /message-queue
 components/SiteHeader.tsx      thanh đầu trang, điều hướng 4 trang, chế độ trình chiếu
-lib/scenarios.ts, useScenario  nội dung hai kịch bản; nhớ kịch bản đang chọn khi chuyển trang
+lib/scenarios.ts               chữ của hai cách chuyển tin (tiêu đề, mô tả, tình huống lỗi)
+lib/useScenario.ts             cách chuyển tin đang chọn ở trang Bằng chứng (#i / #ii trên địa chỉ)
 app/globals.css                toàn bộ giao diện: bảng màu đen trắng ở đầu file, phần "hình thay màu" ở cuối
 components/Panel.tsx           khung chung của mọi khối
 app/api/*/route.ts             chỉ dùng khi chạy cùng máy với Dashboard: chuyển tiếp /api/*
 components/FlowDiagram.tsx     sơ đồ luồng – mỗi dòng nhật ký mới là một gói tin chạy trên sơ đồ
-components/RegistrationPortal  cổng Academic: Đăng ký, Hủy, 6/12 lượt, thông điệp lỗi
+components/RegistrationPortal  khung Phòng đào tạo (Academic): chọn sinh viên, Đăng ký, Hủy, 6/12 lượt, tin lỗi
 components/apps.tsx            Finance (hóa đơn), Notification (hộp thư), Analytics (thống kê)
 components/CampusMap.tsx       Game (bản đồ trường)
 components/WorkBoard, PubSubBoard, Topology, EventFeed   ba tab của trang Bằng chứng
