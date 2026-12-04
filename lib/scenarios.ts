@@ -35,7 +35,7 @@ export const SCENARIOS: Record<
     kicker: "Cách (i) · chia việc",
     name: "Message Queue",
     lead: "Phòng đào tạo gửi tin vào một hàng đợi chung tên finance.work. Ba worker của phòng tài chính cùng lấy tin từ hàng đợi này; mỗi lần giao chỉ một worker nhận. Khi xử lý thành công, mỗi sự kiện tạo một hóa đơn; giao lại được chống trùng.",
-    resultsTitle: "Hóa đơn phòng tài chính đã lập",
+    resultsTitle: "Hóa đơn của lần gửi đang chọn",
     resultsLead: "Mỗi lượt đăng ký thành một hóa đơn. Cột Worker cho biết worker nào đã lấy tin đó.",
     faults: [
       {
@@ -67,7 +67,7 @@ export const SCENARIOS: Record<
     kicker: "Cách (ii) · gửi bản sao",
     name: "Publish/Subscribe",
     lead: "Phòng đào tạo gửi tin lên RabbitMQ một lần. RabbitMQ chép tin vào hàng đợi riêng của từng hệ thống đã đăng ký nhận loại tin đó. Nhật ký đăng ký mới chỉ đăng ký tin “đăng ký” nên không nhận tin “hủy”.",
-    resultsTitle: "Mỗi hệ thống làm gì với tin nhận được",
+    resultsTitle: "Các ứng dụng xử lý lần gửi này ra sao?",
     resultsLead: "Finance, Notification và Analytics nhận bản sao theo đăng ký. Nhật ký đăng ký mới xuất hiện sau khi subscriber mới tham gia.",
     faults: [
       {

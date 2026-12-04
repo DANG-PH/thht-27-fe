@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Giao diện kiểu "bài viết kỹ thuật có tương tác", CỐ ĐỊNH ĐEN TRẮNG (không theo chế độ tối của máy):
+   Giao diện bài viết kỹ thuật có tương tác; màu theo vai trò, hình và chữ vẫn mang đầy đủ ý nghĩa:
    - bố cục đi theo luồng dữ liệu: Academic (nơi bấm gửi) → broker → ứng dụng nhận;
    - phân nhóm bằng khoảng trắng và đường kẻ mảnh, không bọc mọi thứ trong thẻ có viền;
    - serif (Newsreader) cho tiêu đề và con số, sans (Plex) cho nội dung và nhãn,
@@ -2652,3 +2652,82 @@ html.present .foot, html.present .sc-faults, html.present .next-links { display:
 .subscriber-proof summary { cursor:pointer;font-weight:600;line-height:1.5;min-height:42px; }
 .subscriber-proof ol { padding-left:22px;font-size:15px;line-height:1.65; }
 @media (max-width:600px) { .run-technical { width:100%; } }
+
+/* Vai trò dễ nhận diện: gửi = xanh dương, RabbitMQ = hổ phách,
+   nhận = xanh ngọc, lỗi = đỏ. Mọi trạng thái vẫn có chữ và hình. */
+:root {
+  --paper:#ffffff;--paper-2:#f1f5fa;--paper-3:#e7edf4;
+  --ink:#16283e;--ink-2:#34465c;--ink-3:#53657a;
+  --rule:#dce4ed;--rule-strong:#b8c6d6;
+  --accent:#1d4ed8;--accent-ink:#1e40af;--accent-wash:#eff6ff;
+  --blue:#1d4ed8;--green:#0f766e;--green-wash:#ecfdf5;
+  --amber:#92400e;--amber-line:#c77d12;--amber-wash:#fff5dd;
+  --red:#b42318;--red-wash:#fff1ef;--violet:#5b4f9e;
+  --sender:#1d4ed8;--receiver:#0f766e;--broker:#a65a0a;
+}
+body { background:#f7f9fc; }
+.site-head { padding-top:16px; }
+.brand b { color:#17395f; }
+.pages a.on { color:#174ca2;border-color:#1d4ed8; }
+.pages a.on .pages-no { background:#1d4ed8;color:white; }
+.btn { background:white;border-color:#adbdcf;border-radius:7px; }
+.btn-primary,.btn-primary:hover:not(:disabled) { background:#1d4ed8;border-color:#1d4ed8;color:white; }
+.btn-primary:hover:not(:disabled) { background:#1e40af; }
+.btn-danger { color:#a1261c;border-color:#b94d44;background:#fff7f5; }
+.portal { background:white;border-color:#8baddb;box-shadow:0 6px 22px rgb(30 64 100 / 5%); }
+.portal-head { align-items:start;flex-direction:column;gap:3px; }
+.portal-head h2 { color:#173f77; }
+.demo-start { background:#eff6ff;border-color:#cadcf3; }
+.step-no,.sec-no { background:#1d4ed8; }
+.run-toolbar { background:white;border-color:#cad5e3; }
+.run-outcome { border-color:#bdd5d0;background:#fff;box-shadow:0 3px 12px rgb(20 80 70 / 3%); }
+.run-metrics > div { border-left-color:#128175; }
+.run-outcome .eyebrow { color:#25675e; }
+.verdict.v-pass { background:#0f766e;color:white;border-color:#0f766e; }
+.verdict.v-fail { color:#a1261c;background:#fff1ef;border-color:#b94d44; }
+.verdict.v-pending { background:#fffbef;color:#805116;border-color:#c49b52; }
+.live-open { color:#0f766e; }.live-open i { background:#0f766e;border-color:#0f766e; }
+.flow-heading { font:500 23px var(--serif);margin-bottom:8px;color:#223b59; }
+.flow-wrap { background:white; }
+.node-producer .node-bg { fill:#eff6ff;stroke:#7ea7db; }
+.node-consumer .node-bg { fill:#effbf7;stroke:#78b6ac; }
+.node-broker .node-bg { fill:#fff9ee;stroke:#b88944; }
+.node-exchange .node-bg { fill:#fff0ce;stroke:#b88944; }
+.node-dlq .node-bg { fill:#fff3f1;stroke:#c98279; }
+.node-dlq .node-title { fill:#9a291f; }
+.marker-producer { fill:#1d4ed8; }.marker-consumer { fill:#0f766e; }.marker-broker { fill:#a65a0a; }
+.marker-dlq { stroke:#b42318;fill:white; }
+.mq-zone { fill:#fff8e8;stroke:#c0975e; }
+.edge { stroke:#94a3b8; }.edge-dlq { stroke:#b94d44; }
+.node.is-busy .node-bg { stroke:#1d4ed8;stroke-width:2; }
+.node.is-off .node-bg { fill:#f1f4f8;stroke:#778496; }
+.pk-fill,.g-enrolled,.dot-enrolled { fill:#1d4ed8;background:#1d4ed8; }
+.pk-hollow { fill:white;stroke:#0f766e; }.g-dropped { border-color:#0f766e; }
+.packet-again .pk-fill { fill:#a65a0a; }.g-again { background:#a65a0a; }
+.pk-x { stroke:#b42318; }.g-reject { color:#b42318; }
+.slot-ready,.g-ready { fill:#b27613;background:#b27613; }
+.slot-unacked,.g-unacked { fill:#e6f3ff;stroke:#1d4ed8;border-color:#1d4ed8;background:#e6f3ff; }
+.dlq-note { margin:0;padding:12px 15px;background:#fff5f2;border:1px solid #e2b7af;border-radius:8px;font-size:14px;line-height:1.6;color:#7c342c; }
+.dlq-note a { font-weight:600;white-space:nowrap; }
+.test-message { display:block;margin-top:6px;padding:3px 6px;border-radius:4px;background:#fff3dc;color:#805116;font:600 12px var(--sans); }
+.sc-results .panel,.audit-panel { background:white;border-top:3px solid #0f766e; }
+.sys { background:white;border-color:#b8d5cd; }.sys-sender { border-color:#7ea7db;background:#eff6ff; }
+.sys-wide { border-style:dashed; }
+.fig-mq { fill:#fff0ce;stroke:#b88944; }
+.chip.done { background:#e0f3ec;color:#175c50;border-color:#b7d9cb; }
+.chip.rejected,.chip.dlq,td.miss { background:#b42318;color:white; }
+.banner.bad { background:#fff4f1;border-color:#cc8378;color:#8d271e; }
+.sc-head h1 { color:#17395f; }
+.hero h1 { color:#163b64; }
+.source-tag { background:#e2f3ee;color:#175c50; }
+.ev-tabs button.on { color:#1d4ed8;border-color:#1d4ed8; }
+.proof-link { color:#1e4f98; }
+@media print { body { background:white; }.portal,.run-outcome { box-shadow:none; } }
+
+.diagram-help { margin-top:12px;padding:10px 14px;background:#fff;border:1px solid var(--rule);border-radius:8px;font-size:14px; }
+.diagram-help summary { cursor:pointer;font-weight:600;min-height:28px; }
+.diagram-help ul { padding-left:20px;margin-top:8px;line-height:1.65; }
+.diagram-help li + li { margin-top:6px; }
+.raw-message summary { cursor:pointer;color:#1d4ed8;font-weight:600;white-space:nowrap; }
+.raw-message[open] { min-width:260px; }
+.ev-pick { margin-bottom:12px; }

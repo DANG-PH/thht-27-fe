@@ -68,8 +68,8 @@ export function RegistrationPortal({
   return (
     <section className="portal" aria-label="Phòng đào tạo – nơi gửi tin">
       <header className="portal-head">
-        <h2>Phòng đào tạo</h2>
-        <span>Academic · bên gửi</span>
+        <h2>Gửi đăng ký học phần</h2>
+        <span>Phòng đào tạo · Academic</span>
       </header>
 
       {!catalog ? (
@@ -77,7 +77,7 @@ export function RegistrationPortal({
       ) : (
         <>
           <div className="demo-start">
-            <div><b>Bắt đầu demo</b><p>{pubsub ? "Gửi 6 sự kiện để xem mỗi ứng dụng nhận bản sao." : "Gửi 12 sự kiện để thấy 3 worker chia việc."}</p></div>
+            <div><b>Bắt đầu demo</b><p>{pubsub ? "Gửi lô mẫu của cả 3 sinh viên để xem các ứng dụng nhận bản sao." : "Gửi 12 lượt đăng ký mẫu của 3 sinh viên để thấy 3 worker chia việc."}</p></div>
             <button type="button" className="btn btn-primary" disabled={busy !== null}
               onClick={() => send("bulk", { n: bulk })}>
               {busy === "bulk" ? "Đang gửi…" : `Gửi ${bulk} lượt`}
@@ -147,7 +147,7 @@ export function RegistrationPortal({
           </div>
 
           <details className="portal-more"><summary>Thử thông điệp lỗi</summary>
-            <p className="more-label">Tin thiếu trường bắt buộc sẽ bị từ chối và chuyển vào hộp lỗi.</p>
+            <p className="more-label">Đây là ca kiểm thử có chủ đích: gửi tin thiếu dữ liệu để chứng minh bên nhận từ chối và đưa vào Hộp lỗi (DLQ).</p>
             <div className="row-actions">
               <button
                 type="button"

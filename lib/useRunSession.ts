@@ -2,11 +2,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { API } from "./scenarios";
 import { runOf, type Scenario } from "./derive";
-import type { AcceptedRun, EvRecord, RunPayload } from "./types";
+import type { AcceptedRun, DiagramTotals, EvRecord, RunPayload } from "./types";
 export function useRunSession(liveRecords: EvRecord[], scenario: Scenario) {
     const [run, setRun] = useState("");
     const [ready, setReady] = useState(false);
     const [payload, setPayload] = useState<RunPayload | null>(null);
+    const [counterSnapshot, setCounterSnapshot] = useState<{scenario: Scenario; totals: DiagramTotals} | null>(null);
     const [error, setError] = useState<string>();
     const [accepted, setAccepted] = useState<AcceptedRun | null>(null);
     useEffect(() => {
@@ -49,6 +50,7 @@ export function useRunSession(liveRecords: EvRecord[], scenario: Scenario) {
                 if (stopped)
                     return;
                 setPayload(data);
+                if (data.totals) setCounterSnapshot({scenario, totals: data.totals});
                 setError(undefined);
                 if (!run && data.run)
                     choose(data.run);
@@ -84,5 +86,5 @@ export function useRunSession(liveRecords: EvRecord[], scenario: Scenario) {
                     out.push({ service: "academic", instance: "academic", scenario, event_id: id, status: "queued", event_type: accepted.event_type, ts: new Date(accepted.created_at ?? Date.now()).toISOString(), note: id.endsWith("-bad") ? "malformed" : undefined });
         return out.sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
     }, [payload, liveRecords, scenario, run, accepted]);
-    return { run, choose, onAccepted, records, payload: payload?.run === run ? payload : null, runs: payload?.runs ?? [], error };
+    return { run, choose, onAccepted, records, totals: counterSnapshot?.scenario === scenario ? counterSnapshot.totals : null, payload: payload?.run === run ? payload : null, runs: payload?.runs ?? [], error };
 }

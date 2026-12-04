@@ -19,9 +19,9 @@ export function RunToolbar({ run, runs, choose, paused, togglePaused, payload }:
     URL.revokeObjectURL(url);
   }
   return (
-    <section className="run-toolbar" aria-label="Kết quả đang xem">
+    <section className="run-toolbar" aria-label="Kết quả lần gửi">
       <div>
-        <label htmlFor="run-picker">Kết quả đang xem</label>
+        <label htmlFor="run-picker">Kết quả lần gửi</label>
         <select id="run-picker" value={run} onChange={e => choose(e.target.value)}>
           {!run && <option value="">Chưa gửi tin nào</option>}
           {run && !runs.some(r => r.run === run) && <option value={run}>Đang lấy thông tin lần gửi…</option>}

@@ -97,7 +97,7 @@ Repo này ban đầu là thư mục `web/` của `thht-27`, được tách ra (g
 - Có xuất JSON, xem từng event ID, lọc log và thao tác tab bằng bàn phím. Sơ đồ màn hình hẹp cuộn trong vùng riêng, không thu chữ quá nhỏ.
 - Enrollment Audit chỉ ghi đăng ký mới; không thay thế hệ thống quản lý trạng thái học phần. Finance Pub/Sub ghi từng hoạt động đăng ký/hủy từ log, không dựng sổ hóa đơn từ một lần thử. Analytics ghi lượt đăng ký, lượt hủy và biến động trong lần thử; số âm là giảm đăng ký, không phải tổng sinh viên đang học.
 
-Kiểm tra: `npm test && npm run typecheck && npm run build`. Regression suite bao phủ thiếu subscriber, tập rỗng, xử lý lặp, chặn trùng, nhận sai binding, subscriber tham gia muộn, sự kiện còn trong outbox và lô mới publish một phần và hoạt động của lần thử chỉ có sự kiện hủy (13 ca).
+Kiểm tra: `npm test && npm run typecheck && npm run build`. Regression suite bao phủ thiếu subscriber, tập rỗng, xử lý lặp, chặn trùng, nhận sai binding, subscriber tham gia muộn, sự kiện còn trong outbox và lô mới publish một phần và hoạt động của lần thử chỉ có sự kiện hủy (14 ca).
 
 Cơ sở thiết kế: [RabbitMQ confirms](https://www.rabbitmq.com/docs/confirms), [NN/g usability heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/), [progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/), [W3C Tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/), [pause/stop/hide](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html).
 
@@ -105,4 +105,11 @@ Dữ liệu demo hiện dùng Phạm Hải Đăng (SV001), Nguyễn Việt Hùng
 
 ## Nhãn kết quả khi trình diễn
 
-Chọn lịch sử bằng số tin và thời gian gửi; run ID chỉ hiện khi mở “Chi tiết đối chiếu”, vẫn giữ nguyên trong URL, JSON và dữ liệu nguồn. Màn hình demo dùng “Hoàn tất” cho lô đã xử lý đủ; kết luận “Đạt” theo từng yêu cầu nằm ở trang Bằng chứng. Checklist tách nội dung chính của đề khỏi thử lỗi bổ sung. Event ID vẫn hiển thị đầy đủ ở phần theo dõi sự kiện, ma trận và nhật ký vì đây là yêu cầu của đề.
+Chọn lịch sử bằng số tin và thời gian gửi; run ID chỉ hiện khi mở “Chi tiết đối chiếu”, vẫn giữ nguyên trong URL, JSON và dữ liệu nguồn. Màn hình demo dùng “Hoàn tất” cho lô đã xử lý đủ; kết luận “Đạt” theo từng yêu cầu nằm ở trang Bằng chứng. Checklist tách nội dung riêng của Chủ đề 07 và yêu cầu chung phải thử ít nhất một lỗi/ngoại lệ. Event ID vẫn hiển thị đầy đủ ở phần theo dõi sự kiện, ma trận và nhật ký vì đây là yêu cầu của đề.
+
+
+## Sơ đồ cộng dồn và kết quả từng lần gửi
+
+Cả Message Queue và Pub/Sub dùng bộ đếm cộng dồn từ toàn bộ nhật ký server (`/api/runs.totals`), không đếm lại từ cửa sổ SSE 3.000 dòng. Chọn lịch sử/gửi lô mới không xóa bộ đếm. Các gói tin chạy theo luồng SSE toàn hệ thống; khung kết quả và các bảng nghiệp vụ vẫn lọc riêng theo lần gửi để kiểm chứng. Nếu nguồn tổng chưa có, hiển thị “–”, không giả số 0. Bộ đếm cộng dồn tính trong nhật ký hiện giữ; reset/xóa nhật ký có chủ đích sẽ bắt đầu lại.
+
+Màu nhận diện vai trò: xanh dương (bên gửi), hổ phách (RabbitMQ), xanh ngọc (bên nhận), đỏ (lỗi); giữ hình và nhãn chữ khi không phân biệt màu. Hộp lỗi hiện lý do gốc từ server và nhận diện tin thử bằng ghi nhận Academic, không đoán chỉ từ đuôi ID.

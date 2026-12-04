@@ -65,6 +65,7 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
 
           <div className="sc-right">
             <div className="flow-box">
+              <h2 className="flow-heading">Đường đi của thông điệp</h2>
               <div className="flow-stage">
                 {!sent && (
                   <p className="flow-hint" aria-hidden="true">
@@ -73,11 +74,12 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
                     gửi tin
                   </p>
                 )}
-                <p className="diagram-note">Tin đã xử lý: lần gửi đang chọn. Queue và kết nối: số liệu toàn hệ thống hiện tại. Trên màn hình hẹp, cuộn ngang để đọc sơ đồ.</p>
+                <p className="diagram-note">Bộ đếm trên sơ đồ cộng dồn từ nhật ký toàn hệ thống. Khung kết quả bên dưới chỉ tính lần gửi bạn chọn.</p>
                 <div className="flow-wrap">
-                  <FlowDiagram key={`${demo.run}-${demo.paused}`}
+                  <FlowDiagram key={`${scenario}-${demo.paused}`}
                     scenario={scenario}
-                    records={records}
+                    records={demo.diagramRecords}
+                    totals={demo.totals}
                     version={version}
                     queues={queueMap}
                     bindings={bindings}
@@ -113,8 +115,17 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
                   tin đang được xử lý
                 </span>
               </p>
+              <details className="diagram-help"><summary>Cách đọc sơ đồ này</summary>
+                <ul>
+                  <li><b>Đã gửi / đã xử lý (tổng):</b> cộng dồn toàn hệ thống, không về 0 khi gửi lô mới hay chọn lịch sử.</li>
+                  <li><b>Chờ:</b> còn trong hàng đợi. <b>Đang xử lý:</b> đã giao cho bên nhận nhưng chưa báo xong. Hai số này giảm về 0 khi xử lý hết.</li>
+                  <li><b>Kết quả bên dưới:</b> chỉ đối chiếu các tin của lần gửi đang chọn.</li>
+                  {pubsub && <li><b>Đăng ký nhận tin (binding):</b> <code>student.*</code> nhận đăng ký và hủy; <code>#</code> nhận mọi loại tin; <code>student.enrolled</code> chỉ nhận đăng ký mới.</li>}
+                </ul>
+              </details>
             </div>
 
+            {typeof dlq === "number" && dlq > 0 && <p className="dlq-note"><b>Hộp lỗi đang giữ {dlq} tin của toàn hệ thống.</b> Tin bị từ chối được giữ riêng, kể cả các ca “Gửi tin lỗi” trước đó; chúng không tăng số đã xử lý. <Link href={`/bang-chung?tab=dlq#${pubsub ? "ii" : "i"}`}>Xem tin và lý do →</Link></p>}
             <RunOutcome run={demo.run} records={records} scenario={scenario} payload={demo.payload} error={demo.error} />
             <Link className="proof-link" href={pubsub ? "/bang-chung#ii" : "/bang-chung#i"}>Xem chi tiết theo yêu cầu đề →</Link>
             <details className="explanation"><summary>Giải thích đường đi của tin</summary><Narration
@@ -158,7 +169,7 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
         <section className="sc-faults">
           <h2>Thử tình huống lỗi</h2>
           <p className="sc-sub">
-            Mỗi mục ghi cách gây lỗi và điều sẽ thấy trên hình. Lệnh chạy trên
+            Theo yêu cầu chung, cần thử ít nhất một lỗi hoặc ngoại lệ. Mỗi mục ghi cách thử và kết quả cần thấy. Lệnh chạy trên
             máy chủ do nhóm thực hiện khi trình bày.
           </p>
           <div className="faults">

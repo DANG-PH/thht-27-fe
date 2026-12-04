@@ -37,7 +37,7 @@ const SYSTEMS: {
   {
     name: "Thông báo",
     code: "Notification",
-    job: "Nhận tin để gửi thư báo cho sinh viên: đăng ký thành công, đã hủy.",
+    job: "Nhận tin và ghi thông báo mẫu cho sinh viên: đăng ký thành công hoặc đã hủy.",
   },
   {
     name: "Thống kê",

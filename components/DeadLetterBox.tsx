@@ -91,6 +91,7 @@ export function DeadLetterBox({ records }: { records: EvRecord[] }) {
           <Link href="/pub-sub">Publish/Subscribe</Link> rồi quay lại đây.
         </p>
       )}
+      <p className="hint">Đây là hộp lỗi chung, gồm cả tin thử từ các lần gửi trước. Tin bị từ chối được giữ để xem nguyên nhân; không có nghĩa lô đăng ký đang chọn bị lỗi.</p>
       {msgs.length > 0 && (
         <div className="table-wrap">
           <table className="dlq">
@@ -107,7 +108,7 @@ export function DeadLetterBox({ records }: { records: EvRecord[] }) {
               {msgs.map((m, i) => (
                 <tr key={`${m.message_id}-${m.queue}-${i}`}>
                   <td className="mono">{clockOf(m.time)}</td>
-                  <td className="mono">{m.message_id || "–"}</td>
+                  <td><span className="mono">{m.message_id || "–"}</span>{m.test_message && <span className="test-message">Tin chủ động thử lỗi</span>}</td>
                   <td>
                     <code>{m.queue || "–"}</code>
                     {m.count > 1 && (
@@ -115,12 +116,12 @@ export function DeadLetterBox({ records }: { records: EvRecord[] }) {
                     )}
                   </td>
                   <td>
-                    {notes.get(`${m.message_id}|${m.queue}`) ??
+                    {m.detail ?? notes.get(`${m.message_id}|${m.queue}`) ??
                       REASON[m.reason] ??
                       m.reason}
                   </td>
                   <td>
-                    <code className="dlq-body">{pretty(m.body)}</code>
+                    <details className="raw-message"><summary>Xem nội dung gốc</summary><code className="dlq-body">{pretty(m.body)}</code></details>
                   </td>
                 </tr>
               ))}

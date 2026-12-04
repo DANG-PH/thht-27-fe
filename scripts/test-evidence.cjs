@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs"), os=require("node:os"), path=require("node:path"), ts=require("typescript");
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),"thht-evidence-test-"));
-for(const name of ["topic","derive","checks","activity"]) fs.writeFileSync(path.join(dir,`${name}.js`),ts.transpileModule(fs.readFileSync(path.join(__dirname,"../lib",`${name}.ts`),"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText);
+for(const name of ["topic","derive","checks","activity","diagram"]) fs.writeFileSync(path.join(dir,`${name}.js`),ts.transpileModule(fs.readFileSync(path.join(__dirname,"../lib",`${name}.ts`),"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText);
 const {pubsubChecks,workChecks}=require(path.join(dir,"checks.js"));
 const {allTrails}=require(path.join(dir,"derive.js"));
 process.on("exit",()=>fs.rmSync(dir,{recursive:true,force:true}));
@@ -61,4 +61,13 @@ test("a cancellation-only run remains visible without inventing a prior invoice"
 test("activity counts distinguish enrollment and cancellation and ignore unrelated events",()=>{
  const changes=enrollmentChanges([done("analytics",{course_id:"TH301"}),done("analytics",{event_type:"student.dropped",course_id:"TH301"}),done("analytics",{event_type:"payment.completed",course_id:"TH301"})]);
  assert.equal(changes.enrolled,1); assert.equal(changes.dropped,1);
+});
+
+const {diagramRecords}=require(path.join(dir,"diagram.js"));
+test("diagram keeps global live activity when selected historical run changes",()=>{
+ const live=done("finance-worker",{scenario:"work",instance:"W2",event_id:"ev-new-001"});
+ const old=done("finance-worker",{scenario:"work",instance:"W1",event_id:"ev-old-001"});
+ const subscription=sub("finance");
+ assert.deepEqual(diagramRecords([live],[subscription,old]),[subscription,live]);
+ assert.deepEqual(diagramRecords([subscription,live],[subscription]),[subscription,live]);
 });

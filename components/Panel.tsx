@@ -19,7 +19,7 @@ export function Panel({
   children: ReactNode;
 }) {
   return (
-    <section className={className ? `panel ${className}` : "panel"}>
+    <section data-service={role?.toLowerCase()} className={className ? `panel ${className}` : "panel"}>
       <header className="panel-head">
         <div className="ph-title">
           <h3>{title}</h3>

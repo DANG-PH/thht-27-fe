@@ -117,7 +117,7 @@ export function workChecks(records: EvRecord[], workers: number): Check[] {
             code: "T1",
             title: t1,
             verdict: "untried",
-            detail: "Chưa có lần gửi nào.",
+            detail: "Chưa có tin đăng ký hợp lệ để kiểm tra.",
         });
     else if (twice > 0)
         checks.push({
@@ -162,7 +162,7 @@ export function workChecks(records: EvRecord[], workers: number): Check[] {
             code: "T1",
             title: t1b,
             verdict: "fail",
-            detail: `${split}: chỉ một worker làm hết (lúc đó đang có ${workers} worker kết nối).`,
+            detail: `${split}: chỉ thấy một worker xử lý lô này.`,
         });
     // T2: tin bị giao lại (worker chết khi chưa ack) – xét mọi tin còn trong nhật ký.
     const all = allTrails(records, "work").filter((t) => !t.malformed);

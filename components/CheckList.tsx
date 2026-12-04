@@ -57,7 +57,7 @@ export function CheckList({
           </span>
         </p>
       ) : records.some(r => r.scenario === scenario && r.service === "academic" && (r.status === "queued" || r.status === "published")) ? (
-        <p className="run-info">Lần gửi này chỉ có tin lỗi. Xem kết quả từ chối ở phần Thử lỗi bổ sung; các mục đăng ký thông thường cần một lần gửi khác.</p>
+        <p className="run-info">Lần gửi này chỉ có tin lỗi. Xem kết quả từ chối ở phần Yêu cầu chung: kiểm thử lỗi; các mục đăng ký thông thường cần một lần gửi khác. Ít nhất một ca lỗi/ngoại lệ phải được kiểm thử theo yêu cầu chung.</p>
       ) : (
         <p className="run-info empty-cta">
           Chưa có lần gửi nào ở {pageName}. Sang trang{" "}
@@ -66,7 +66,7 @@ export function CheckList({
       )}
       {[
         {title: "Nội dung chính của đề", items: checks.filter(c => ["T1", "T4", "T6", "T10"].includes(c.code))},
-        {title: "Thử lỗi bổ sung", items: checks.filter(c => !["T1", "T4", "T6", "T10"].includes(c.code))},
+        {title: "Yêu cầu chung: kiểm thử lỗi", items: checks.filter(c => !["T1", "T4", "T6", "T10"].includes(c.code))},
       ].filter(group => group.items.length).map(group => (
         <section className="check-group" key={group.title}>
           <h3>{group.title}</h3>

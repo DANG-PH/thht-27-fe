@@ -34,7 +34,7 @@ export function EventFeed({
   return (
     <div className="ev"><div className="log-filters"><label>Tìm event ID hoặc tiến trình<input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Ví dụ: W1, audit, mã sự kiện" /></label><label>Trạng thái<select value={status} onChange={e=>setStatus(e.target.value)}><option value="">Tất cả trạng thái</option>{Object.entries(STATUS_TEXT).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label></div>
       {recent.length === 0 ? (
-        <p className="empty">Chưa có bản ghi nào.</p>
+        <p className="empty">{query || status ? "Không có dòng nào khớp bộ lọc. Thử xóa bớt điều kiện tìm kiếm." : "Chưa có bản ghi nào cho lần gửi đang chọn."}</p>
       ) : (
         <div className="table-wrap feed">
           <table>

@@ -7,7 +7,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { type Scenario, seqOf } from "@/lib/derive";
-import type { BindingInfo, EvRecord, QueueInfo } from "@/lib/types";
+import type { BindingInfo, DiagramTotals, EvRecord, QueueInfo } from "@/lib/types";
 
 type Pt = readonly [number, number];
 interface Box {
@@ -153,6 +153,7 @@ export function FlowDiagram({
   queues,
   bindings,
   outboxPending,
+  totals,
 }: {
   scenario: Scenario;
   records: EvRecord[];
@@ -160,6 +161,7 @@ export function FlowDiagram({
   queues: Map<string, QueueInfo>;
   bindings: BindingInfo[];
   outboxPending: number;
+  totals: DiagramTotals | null;
 }) {
   // Các consumer có trên sơ đồ: mặc định + những cái đã xuất hiện trong nhật ký.
   const names = useMemo(() => {
@@ -180,30 +182,17 @@ export function FlowDiagram({
 
   // ---- Số liệu hiển thị trên các ô ----
   const stats = useMemo(() => {
-    let published = 0;
-    const done = new Map<string, number>();
-    const dups = new Map<string, number>();
     const last = new Map<string, EvRecord>();
     const doneBy = new Map<string, string>(); // event_id → consumer đã xử lý xong (kịch bản i)
     for (const r of records) {
       if (r.scenario !== scenario) continue;
-      if (r.service === "academic") {
-        if (r.status === "published") published++;
-        continue;
-      }
+      if (r.service === "academic") continue;
       const key = scenario === "work" ? r.instance : r.service;
       last.set(key, r);
-      if (r.status === "processed") {
-        done.set(key, (done.get(key) ?? 0) + 1);
-        doneBy.set(r.event_id, key);
-      }
-      if (r.status === "duplicate") {
-        dups.set(key, (dups.get(key) ?? 0) + 1);
-        doneBy.set(r.event_id, key);
-      }
+      if (r.status === "processed" || r.status === "duplicate") doneBy.set(r.event_id, key);
     }
-    return { published, done, dups, last, doneBy };
-  }, [records, scenario]);
+    return { published: totals?.published, done: new Map(Object.entries(totals?.processed ?? {})), dups: new Map(Object.entries(totals?.duplicates ?? {})), last, doneBy };
+  }, [records, scenario, totals]);
 
   // ---- Gói tin: chỉ cho bản ghi mới tới sau khi đã có lịch sử ----
   const [packets, setPackets] = useState<Packet[]>([]);
@@ -287,8 +276,8 @@ export function FlowDiagram({
         <NodeBox box={lay.academic} kind="producer" title="Academic" tag="bên gửi"
           state={outboxPending > 0 ? "busy" : undefined} warn={outboxPending > 0}
           sub={outboxPending > 0 ? `outbox: ${outboxPending} chờ gửi bù` : "nơi sinh viên đăng ký"}>
-          <tspan className="node-big">{stats.published}</tspan>
-          <tspan className="node-dim"> đã gửi</tspan>
+          <tspan className="node-big">{stats.published ?? "–"}</tspan>
+          <tspan className="node-dim"> đã gửi (tổng)</tspan>
         </NodeBox>
 
         {/* ---- Broker ---- */}
@@ -314,8 +303,8 @@ export function FlowDiagram({
                 tag={lost ? "chưa ack" : busy ? "đang làm" : "bên nhận"} warn={lost || busy}
                 sub={lost ? `#${seq} đã chuyển cho ${takenBy}` : busy ? `đang làm #${seq}, chưa báo xong` : "lập hóa đơn học phí"}
                 state={lost ? "off" : busy ? "busy" : undefined}>
-                <tspan className="node-big">{stats.done.get(c.name) ?? 0}</tspan>
-                <tspan className="node-dim"> đã xử lý</tspan>
+                <tspan className="node-big">{stats.done.get(c.name) ?? (totals ? 0 : "–")}</tspan>
+                <tspan className="node-dim"> đã xử lý (tổng)</tspan>
                 {dupN > 0 && <tspan className="node-dup">{`  ≡ ${dupN} trùng bị chặn`}</tspan>}
               </NodeBox>
             );
@@ -329,8 +318,8 @@ export function FlowDiagram({
               <NodeBox box={c.box} kind="consumer" title={SUB_LABEL[c.name] ?? c.name}
                 tag={off ? "đang tắt" : "bên nhận"} warn={off} sub={SUB_ROLE[c.name] ?? c.name}
                 state={off ? "off" : busy ? "busy" : undefined}>
-                <tspan className="node-big">{stats.done.get(c.name) ?? 0}</tspan>
-                <tspan className="node-dim"> đã xử lý</tspan>
+                <tspan className="node-big">{stats.done.get(c.name) ?? (totals ? 0 : "–")}</tspan>
+                <tspan className="node-dim"> đã xử lý (tổng)</tspan>
               </NodeBox>
             </g>
           );

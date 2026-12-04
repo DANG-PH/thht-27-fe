@@ -6,7 +6,7 @@
 //   Hộp lỗi – các tin đang nằm trong academic.dead-letter
 //   Nhật ký – dòng log gốc, căn cứ của mọi con số trên web
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CheckList } from "@/components/CheckList";
 import { DeadLetterBox } from "@/components/DeadLetterBox";
 import { EventFeed } from "@/components/EventFeed";
@@ -24,7 +24,7 @@ import { useScenario } from "@/lib/useScenario";
 // Một câu cho từng tab, ngay dưới hàng tab (đúng chỗ đang xem, không gom thành khung hướng dẫn).
 const HELP: Record<Tab, string> = {
   check:
-    'Nhóm đầu là nội dung chính của đề; nhóm sau là thử lỗi bổ sung. Kết luận tính từ nhật ký. "Chưa thử" nghĩa là chưa làm thao tác đó; dòng ấy ghi luôn cách thử.',
+    'Nhóm đầu là nội dung chính của đề; nhóm sau kiểm tra yêu cầu chung về lỗi/ngoại lệ. Kết luận tính từ nhật ký. "Chưa thử" nghĩa là chưa làm thao tác đó; dòng ấy ghi luôn cách thử.',
   topology:
     "Đọc trực tiếp từ RabbitMQ lúc này: có những queue nào, bao nhiêu chương trình đang đọc mỗi queue, loại tin nào vào queue nào.",
   dlq: "Tin bị bên nhận từ chối không bị xóa mà nằm lại trong hộp lỗi academic.dead-letter (dùng chung cho cả hai cách chuyển tin). Trang đọc rồi trả lại ngay, tin vẫn còn nguyên trong hộp.",
@@ -37,6 +37,10 @@ export function EvidenceView() {
   const {conn,records,queues,bindings,queuesError}=demo;
   const tabRefs=useRef<(HTMLButtonElement|null)[]>([]);
   const [tab, setTab] = useState<Tab>("check");
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("tab");
+    if (TABS.some(([key]) => key === requested)) setTab(requested as Tab);
+  }, []);
   const queueMap = useMemo(
     () => new Map((queuesError || conn!=="open" ? [] : queues).map((q) => [q.name, q])),
     [queues,queuesError,conn],
@@ -51,15 +55,11 @@ export function EvidenceView() {
         <header className="sc-head">
           <h1>Bằng chứng</h1>
           <p className="sc-lead">
-            Gửi tin ở trang Message Queue hoặc Publish/Subscribe trước, rồi xem
-            ở đây: yêu cầu nào của đề đã đạt, RabbitMQ đang cấu hình ra sao, tin
-            lỗi nằm ở đâu, và nhật ký gốc làm căn cứ.
+            Chọn cách chuyển tin, chọn lần gửi theo thời gian rồi mở loại bằng chứng cần xem.
+            Mỗi kết luận có dữ liệu đối chiếu; số liệu queue và Hộp lỗi là toàn hệ thống hiện tại.
           </p>
         </header>
         <StatusBanner conn={conn} queuesError={queuesError} />
-        <RunToolbar {...demo} />
-        <RunOutcome run={demo.run} records={records} scenario={scenario} payload={demo.payload} error={demo.error} />
-
         <div className="ev-pick">
           <span className="ev-pick-label">Cách chuyển tin</span>
           <div
@@ -81,6 +81,9 @@ export function EvidenceView() {
             ))}
           </div>
         </div>
+
+        <RunToolbar {...demo} />
+        <RunOutcome run={demo.run} records={records} scenario={scenario} payload={demo.payload} error={demo.error} />
 
         <nav className="ev-tabs" role="tablist" aria-label="Loại bằng chứng">
           {TABS.map(([key, label],index) => (
