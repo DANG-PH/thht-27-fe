@@ -56,6 +56,8 @@ export function CheckList({
             )
           </span>
         </p>
+      ) : records.some(r => r.scenario === scenario && r.service === "academic" && (r.status === "queued" || r.status === "published")) ? (
+        <p className="run-info">Lần gửi này chỉ có tin lỗi. Xem kết quả từ chối ở phần Thử lỗi bổ sung; các mục đăng ký thông thường cần một lần gửi khác.</p>
       ) : (
         <p className="run-info empty-cta">
           Chưa có lần gửi nào ở {pageName}. Sang trang{" "}
