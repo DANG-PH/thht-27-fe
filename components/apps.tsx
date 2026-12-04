@@ -171,6 +171,7 @@ export function FinanceApp({ records, scenario, catalog }: { records: EvRecord[]
               })}
             </tbody>
           </table>
+          {rows.length > 8 && <p className="hint">Đang hiển thị 8/{rows.length} hóa đơn trong lần thử. Xem toàn bộ event ID ở khung kết quả hoặc tải bằng chứng JSON.</p>}
         </div>
       )}
     </Panel>
@@ -201,7 +202,7 @@ function FinanceActivity({ records, catalog }: { records: EvRecord[]; catalog: C
               <td><span className={isDrop(r) ? "state drop" : "state"}>{isDrop(r) ? "Hủy nghĩa vụ học phí" : "Đăng ký học phí"}</span></td>
             </tr>
           ))}</tbody>
-        </table></div>
+        </table>{rows.length > 8 && <p className="hint">Đang hiển thị 8/{rows.length} hoạt động trong lần thử. Xem đầy đủ ở Nhật ký hoặc bằng chứng JSON.</p>}</div>
       )}
     </Panel>
   );
