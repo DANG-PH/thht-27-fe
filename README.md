@@ -11,7 +11,7 @@ Next.js 16 · React 19 · TypeScript. Chữ: Newsreader (tiêu đề, con số),
 
 **Repo này là nơi duy nhất chứa mã giao diện.** Giao diện được deploy ở hai nơi:
 
-- **Vercel:** tự deploy mỗi lần push lên `main` (mục "Deploy lên Vercel").
+- **Vercel (tùy chọn):** nếu đã kết nối repo, có thể tự deploy mỗi lần push lên `main` (mục "Deploy lên Vercel").
 - **VPS** (<https://thht27.dangpham.id.vn>): lệnh `make deploy` của repo backend tự tải nhánh `main` của repo này, build rồi đóng gói cùng backend. Push xong, báo người giữ backend chạy lại `make deploy`.
 
 ## Trang web lấy dữ liệu ở đâu
@@ -48,7 +48,7 @@ Kiểm tra trước khi push: `npm run typecheck && npm run build` (GitHub Actio
 
 ## Deploy lên Vercel
 
-Vercel chỉ cho **chủ repo** import repo thuộc tài khoản cá nhân, nên repo này phải nằm ở tài khoản GitHub của người deploy. Nên **chuyển quyền sở hữu** (vẫn một repo, link cũ được GitHub chuyển hướng). Nếu fork, phải đổi `FE_REPO` trong `Makefile` của repo backend sang bản fork, nếu không bản trên VPS sẽ không có thay đổi mới.
+Bản demo chính hiện chạy trên VPS. Nếu cần deploy thêm lên Vercel, kết nối repo mà tài khoản có quyền truy cập và cấu hình API như dưới đây. Không cần chuyển quyền sở hữu repo để sử dụng demo chính.
 
 1. <https://vercel.com> → **Add New… → Project** → chọn repo này. Framework: Next.js (tự nhận), Root Directory: `./`.
 2. **Environment Variables:** `NEXT_PUBLIC_API_URL` = `https://thht27.dangpham.id.vn` (không có `/` ở cuối).
@@ -100,3 +100,5 @@ Repo này ban đầu là thư mục `web/` của `thht-27`, được tách ra (g
 Kiểm tra: `npm test && npm run typecheck && npm run build`. Regression suite bao phủ thiếu subscriber, tập rỗng, xử lý lặp, chặn trùng, nhận sai binding, subscriber tham gia muộn, sự kiện còn trong outbox và lô mới publish một phần và hoạt động của lần thử chỉ có sự kiện hủy (13 ca).
 
 Cơ sở thiết kế: [RabbitMQ confirms](https://www.rabbitmq.com/docs/confirms), [NN/g usability heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/), [progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/), [W3C Tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/), [pause/stop/hide](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html).
+
+Dữ liệu demo hiện dùng Phạm Hải Đăng (SV001), Nguyễn Việt Hùng (SV002), Phạm Minh Đức (SV003), với 12 lượt đăng ký mẫu cho 4 học phần. Mã SV là mã giả lập. Nút gửi lô luôn hiển thị; thử tin lỗi nằm trong mục mở thêm.
