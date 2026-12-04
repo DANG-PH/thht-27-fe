@@ -25,7 +25,7 @@ export function RunToolbar({ run, runs, choose, paused, togglePaused, payload }:
         <select id="run-picker" value={run} onChange={e => choose(e.target.value)}>
           {!run && <option value="">Chưa gửi tin nào</option>}
           {run && !runs.some(r => r.run === run) && <option value={run}>Đang lấy thông tin lần gửi…</option>}
-          {runs.map(r => <option key={r.run} value={r.run}>{r.count} tin · {new Date(r.created_at).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false })}</option>)}
+          {runs.map(r => <option key={r.run} value={r.run}>{r.count} tin · {new Date(r.created_at).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, ...(runs.some(other => other.run !== r.run && other.count === r.count && Math.floor(other.created_at / 1000) === Math.floor(r.created_at / 1000)) ? { fractionalSecondDigits: 3 as const } : {}) })}</option>)}
         </select>
       </div>
       <div className="run-actions">

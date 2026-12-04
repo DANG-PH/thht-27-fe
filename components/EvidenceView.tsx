@@ -110,7 +110,7 @@ export function EvidenceView() {
         <p className="tab-help">{HELP[tab]}</p>
 
         <section role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} tabIndex={0}>
-        {tab === "check" && (
+        {tab === "check" && (demo.run && !demo.payload ? <p role="status" className="hint">Đang lấy bằng chứng cho kết quả đã chọn…</p> : (
           <>
             <CheckList
               records={records}
@@ -124,7 +124,7 @@ export function EvidenceView() {
               <PubSubBoard records={records} />
             )}
           </>
-        )}
+        ))}
         {tab === "topology" && (
           <Topology scenario={scenario} bindings={bindings} queues={queueMap} />
         )}
