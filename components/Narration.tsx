@@ -13,7 +13,7 @@ const APP_NAME: Record<string, string> = {
   finance: "Finance (học phí)",
   notification: "Notification (thông báo)",
   analytics: "Analytics (thống kê)",
-  game: "Game (bản đồ)",
+  game: "Game (thêm sau)",
 };
 const APP_ORDER = ["finance", "notification", "analytics", "game"];
 

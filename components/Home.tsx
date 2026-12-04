@@ -16,7 +16,14 @@ import {
 import { SiteFoot, SiteHeader } from "@/components/SiteHeader";
 
 // Các hệ thống trong mô phỏng: tên dễ hiểu, tên trong code, việc làm khi nhận tin.
-const SYSTEMS: { name: string; code: string; job: string; note?: string }[] = [
+// Game không phải hệ thống có thật: câu đầu nói ngay nó có để làm gì (hai yêu cầu của đề), rồi mới tới bản đồ.
+const SYSTEMS: {
+  name: string;
+  code: string;
+  job: string;
+  points?: string[];
+  after?: string;
+}[] = [
   {
     name: "Phòng đào tạo",
     code: "Academic",
@@ -38,10 +45,14 @@ const SYSTEMS: { name: string; code: string; job: string; note?: string }[] = [
     job: "Nhận mọi loại tin để đếm số sinh viên mỗi học phần và tổng học phí.",
   },
   {
-    name: "Bản đồ trường",
-    code: "Game",
-    job: "Mỗi lượt đăng ký hiện một nhân vật đi tới tòa nhà của học phần.",
-    note: "Nhóm thêm hệ thống này sau cùng để chứng minh hai yêu cầu của đề: gắn thêm một hệ thống nhận mới mà không sửa Phòng đào tạo, và mỗi hệ thống chỉ nhận loại tin mình đăng ký. Game chỉ đăng ký tin “đăng ký”, nên không nhận tin “hủy”.",
+    name: "Game",
+    code: "hệ thống nhóm thêm sau",
+    job: "Không phải phần mềm có thật của trường. Nhóm thêm vào sau, chỉ để kiểm tra hai yêu cầu của đề:",
+    points: [
+      "Thêm một bên nhận mới mà không phải sửa Phòng đào tạo.",
+      "Mỗi bên chỉ nhận loại tin mình đăng ký: Game chỉ nhận tin “đăng ký”, nên khi bấm Hủy thì Game không nhận.",
+    ],
+    after: "Để dễ nhìn, mỗi tin Game nhận được hiện thành một nhân vật trên bản đồ trường.",
   },
 ];
 
@@ -87,14 +98,21 @@ export function Home() {
               <div
                 key={s.code}
                 className={
-                  i === 0 ? "sys sys-sender" : s.note ? "sys sys-wide" : "sys"
+                  i === 0 ? "sys sys-sender" : s.points ? "sys sys-wide" : "sys"
                 }
               >
                 <p className="sys-name">
                   {s.name} <span>· {s.code}</span>
                 </p>
                 <p className="sys-job">{s.job}</p>
-                {s.note && <p className="sys-note">{s.note}</p>}
+                {s.points && (
+                  <ol className="sys-note sys-points">
+                    {s.points.map((p) => (
+                      <li key={p}>{p}</li>
+                    ))}
+                  </ol>
+                )}
+                {s.after && <p className="sys-after">{s.after}</p>}
               </div>
             ))}
           </div>

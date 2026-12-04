@@ -38,7 +38,7 @@ const SUB_ROLE: Record<string, string> = {
   finance: "hóa đơn học phí",
   notification: "hộp thư sinh viên",
   analytics: "thống kê",
-  game: "bản đồ trường",
+  game: "hệ thống thêm sau",
 };
 
 type PacketKind = "enrolled" | "dropped" | "again" | "reject";

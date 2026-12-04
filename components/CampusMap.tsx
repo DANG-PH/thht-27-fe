@@ -41,8 +41,8 @@ export function CampusMap({ records }: { records: EvRecord[] }) {
 
   return (
     <Panel
-      title="Bản đồ trường"
-      role="Game"
+      title="Game"
+      role="hệ thống nhóm thêm sau"
       meta={
         <span>
           chỉ nhận <code>student.enrolled</code>
@@ -50,8 +50,8 @@ export function CampusMap({ records }: { records: EvRecord[] }) {
       }
     >
       <p className="hint">
-        Mỗi lượt đăng ký thêm một nhân vật trước tòa nhà của học phần. Game không đăng ký nhận tin hủy, nên bấm
-        Hủy không làm nhân vật biến mất. Hệ thống này được thêm sau mà không sửa phòng đào tạo.
+        Nhóm thêm Game vào sau mà không sửa phòng đào tạo, và Game chỉ đăng ký nhận tin “đăng ký”. Mỗi tin Game
+        nhận hiện thành một nhân vật trước tòa nhà của học phần; bấm Hủy thì Game không nhận tin, nhân vật vẫn còn.
       </p>
       <svg className="campus" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Bản đồ trường">
         <rect x={0} y={0} width={W} height={H} className="ground" />

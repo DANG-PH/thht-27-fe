@@ -1852,6 +1852,17 @@ a.btn {
   line-height: 1.55;
   color: var(--ink-2);
 }
+/* Hai yêu cầu của đề mà Game dùng để kiểm tra: danh sách đánh số trong khung viền trái */
+.sys-points {
+  padding-left: 32px;
+  display: grid;
+  gap: 4px;
+}
+.sys-after {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--ink-3);
+}
 @media (max-width: 900px) {
   .systems {
     grid-template-columns: minmax(0, 1fr);
