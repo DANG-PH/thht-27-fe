@@ -1,4 +1,4 @@
-// Hình minh họa cho trang Giới thiệu: SVG đen trắng, có tin (chấm) chạy lặp lại để thấy tin đi thế nào.
+// Hình minh họa cho trang Giới thiệu: SVG màu theo vai trò, có tin (chấm) chạy lặp lại để thấy tin đi thế nào.
 //
 // CÁCH CHẠY CHUYỂN ĐỘNG:
 //   - Mỗi hình có một chu kỳ T giây, lặp mãi. Mọi chấm trong hình dùng chung chu kỳ đó nên luôn khớp nhịp.
@@ -63,7 +63,7 @@ function Box({
         textAnchor="middle"
         className="fig-label"
       >
-        {label}
+        {label === "Nhật ký đăng ký mới" ? <><tspan x={x + w / 2} dy={-6}>Nhật ký</tspan><tspan x={x + w / 2} dy={14}>đăng ký mới</tspan></> : label}
       </text>
       {sub && (
         <text
@@ -104,7 +104,7 @@ function Dot({
   const end = hold ?? to;
   return (
     <g className="fig-dot" opacity={0}>
-      <circle r={5.5} className={hollow ? "pk-hollow" : "pk-fill"} />
+      <circle r={7} className={hollow ? "pk-hollow" : "pk-fill"} />
       {/* Đứng ở đầu đường tới lúc from, chạy tới cuối đường lúc to, rồi đứng yên. */}
       <animateMotion
         dur={`${T}s`}
@@ -277,7 +277,7 @@ export function FigBroker() {
 
 /** (i) Một hàng đợi chung, ba worker chia nhau: ba tin lần lượt, mỗi tin tới một worker khác. */
 export function FigQueue() {
-  const T = 6;
+  const T = 8;
   const workers = ["Worker W1", "Worker W2", "Worker W3"];
   return (
     <svg
@@ -357,7 +357,7 @@ export function FigQueue() {
 
 /** (ii) RabbitMQ sao tin cho các hệ thống đã đăng ký: tin "đăng ký" ● tới cả 4; tin "hủy" ○ không tới Nhật ký đăng ký mới. */
 export function FigPubSub() {
-  const T = 7;
+  const T = 9;
   const cx = 168;
   const cy = 105;
   const hex = `${cx - 30},${cy - 26} ${cx + 30},${cy - 26} ${cx + 46},${cy} ${cx + 30},${cy + 26} ${cx - 30},${cy + 26} ${cx - 46},${cy}`;

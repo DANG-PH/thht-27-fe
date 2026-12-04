@@ -2762,3 +2762,70 @@ body { background:#f7f9fc; }
  .mh-nav a { display:none; }
  .mh-nav button,.mh-nav .live { white-space:nowrap; }
 }
+
+/* Task-first demo: one main action, optional details, short feedback animations. */
+.flow-step { display:inline-grid;place-items:center;min-width:26px;height:26px;margin-right:6px;border-radius:50%;background:#e6efff;color:#1d4ed8;font:600 14px var(--sans);vertical-align:middle; }
+.run-outcome .flow-step { background:#e2f4ef;color:#0f766e; }
+.outcome-context { color:var(--ink-3);font-size:13px!important;margin:9px 0!important; }
+.custom-registration,.portal-more { border-top:1px solid var(--rule);padding-top:14px;margin-top:18px; }
+.custom-registration summary,.portal-more summary { font-size:14px;font-weight:600;cursor:pointer; }
+.disclosure-body { padding-top:18px; }
+.learn-more,.details-section,.history-tools,.dlq-context,.event-matrix { border:1px solid var(--rule);border-radius:9px;background:#fff;padding:16px 18px;margin-top:16px; }
+.learn-more > summary,.details-section > summary,.history-tools > summary,.dlq-context > summary,.event-matrix > summary { cursor:pointer;font-weight:600;color:var(--ink-2);line-height:1.5; }
+.learn-more { margin-top:22px; }
+.learn-more h2 { font-size:21px;margin:0 0 20px; }
+.motion-caption { margin:0 0 18px; }
+.dlq-context { background:#faf6f4;padding:12px 16px;font-size:13px; }
+.dlq-context .dlq-note { margin:12px 0 0;border:0;padding:0;background:none; }
+.history-tools .run-toolbar { border:0;padding:18px 0 0;box-shadow:none; }
+.sc-results,.sc-faults { margin-top:20px; }
+.sc-results .details-section,.sc-faults .details-section { margin:0; }
+.check-group > summary { font-size:18px;font-weight:600;cursor:pointer;margin-bottom:14px; }
+.check-group:not([open]) > summary { margin-bottom:0; }
+.check-group { margin-top:22px; }
+.demo-route .page-list { counter-reset:none; }
+.demo-route .page-list li::before { display:none; }
+.demo-route .page-list li { padding-left:0; }
+
+@keyframes gentle-enter { from { opacity:.35;transform:translateY(7px); } to { opacity:1;transform:translateY(0); } }
+@keyframes value-highlight { 0% { color:#1d4ed8; } 100% { color:inherit; } }
+@keyframes result-arrive { from { box-shadow:0 0 0 4px rgb(15 118 110 / 18%); } to { box-shadow:0 0 0 0 transparent; } }
+@keyframes sending-turn { to { transform:rotate(360deg); } }
+@keyframes busy-outline { 50% { stroke:#0f766e;stroke-width:2.6; } }
+
+@media (hover:hover) and (pointer:fine) {
+  .compare figure:hover,.sys:hover { transform:translateY(-2px);box-shadow:0 7px 20px rgb(35 65 100 / 7%); }
+}
+html.motion-off *,html.motion-off *::before,html.motion-off *::after { animation:none!important;transition:none!important; }
+html.motion-off .packet { display:none; }
+@media (prefers-reduced-motion:reduce) { .fig-dot,.packet { display:none; } }
+@media (max-width:760px) {
+  .learn-more,.details-section,.history-tools,.event-matrix { padding:14px; }
+  .motion-control { font-size:12px; }
+  .mh-nav { flex-wrap:wrap; }
+}
+@media print { .motion-control { display:none; } }
+
+@keyframes svg-value-highlight { from { fill:#1d4ed8; } to { fill:var(--ink); } }
+
+/* A deliberate click may enable motion even if the device defaults to reduced motion. */
+
+  html.motion-on .hero,html.motion-on .sc-head { animation:gentle-enter .38s ease-out both; }
+  html.motion-on .evidence-panel,html.motion-on .toast { animation:gentle-enter .25s ease-out both; }
+  html.motion-on .value-update { animation:value-highlight .65s ease-out; }
+  html.motion-on .run-outcome .v-pass { animation:result-arrive .6s ease-out; }
+  html.motion-on .node.is-busy .node-bg { animation:busy-outline 1.6s ease-in-out infinite; }
+  html.motion-on .mail,html.motion-on .apps-grid tbody tr,html.motion-on .sc-results tbody tr,html.motion-on .chip:not(.legend-chips .chip) { animation:gentle-enter .32s ease-out; }
+  html.motion-on details[open] > .disclosure-body { animation:gentle-enter .2s ease-out; }
+  html.motion-on .btn,html.motion-on .hero-actions a,html.motion-on .pages a,html.motion-on .ev-tabs button,html.motion-on .compare figure,html.motion-on .sys,html.motion-on summary { transition:background-color .16s,border-color .16s,box-shadow .16s,transform .16s; }
+  html.motion-on .bar-fill { transition:width .45s ease-out; }
+  html.motion-on .btn:active { transform:translateY(1px); }
+  html.motion-on .is-sending::before { content:"";display:inline-block;width:12px;height:12px;margin-right:8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-1px;animation:sending-turn .8s linear infinite; }
+
+html.motion-on .fig-dot,html.motion-on .packet { display:inline; }
+html.motion-on .node-big.value-update { animation:svg-value-highlight .65s ease-out; }
+
+html.motion-off .compare figure:hover,html.motion-off .sys:hover,html.motion-off .btn:active { transform:none; }
+
+.mh-nav .motion-control { border-radius:5px;padding:5px 8px; }
+.mh-nav .motion-control[aria-pressed="true"] { background:#e2f4ef;color:#0f766e; }

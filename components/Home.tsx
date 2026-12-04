@@ -77,9 +77,7 @@ export function Home() {
             </a>
           </div>
           <p className="hero-note">
-            Đây là trang mô phỏng để trình bày bài tập: dữ liệu sinh viên là dữ
-            liệu học tập với tên ba thành viên nhóm, không cần đăng nhập. Bấm thử là các phần mềm chạy thật
-            trên máy chủ và gửi tin cho nhau qua RabbitMQ.
+            Không cần đăng nhập. Dùng dữ liệu mẫu; các phần mềm và RabbitMQ chạy thật trên máy chủ.
           </p>
           <p className="hero-team">Phạm Hải Đăng <span>·</span> Nguyễn Việt Hùng <span>·</span> Phạm Minh Đức</p>
 
@@ -87,7 +85,41 @@ export function Home() {
 
         <section className="home-sec" id="cau-chuyen">
           <h2>
-            <span className="sec-no">1</span>Khi sinh viên đăng ký học phần, ai
+            Hai cách chuyển tin — khác nhau ở đâu?
+          </h2>
+          <p className="hint motion-caption">Minh họa tự chạy để giải thích nguyên lý, không phải số liệu trực tiếp. Có thể tắt hiệu ứng ở đầu trang.</p><div className="compare">
+            <figure>
+              <FigQueue />
+              <figcaption>
+                <b>(i) Message Queue – chia việc.</b> Ba worker chia nhau một hàng đợi. Mỗi tin được một worker xử lý để lập hóa đơn.
+                <Link href="/message-queue" className="fig-link">
+                  Thử cách (i) →
+                </Link>
+              </figcaption>
+            </figure>
+            <figure>
+              <FigPubSub />
+              <figcaption>
+                <b>(ii) Publish/Subscribe – gửi bản sao.</b> Một tin được gửi tới nhiều ứng dụng. Nhật ký đăng ký mới chỉ nhận tin đăng ký; ba ứng dụng còn lại nhận cả đăng ký và hủy.
+                <Link href="/pub-sub" className="fig-link">
+                  Thử cách (ii) →
+                </Link>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section className="home-sec demo-route">
+          <h2>Demo theo thứ tự này</h2>
+          <ol className="page-list">
+            <li><Link href="/message-queue">1. Xem cách chia việc</Link><span>Bấm Gửi 12 lượt, quan sát ba worker rồi kiểm tra đủ 12 hóa đơn.</span></li>
+            <li><Link href="/pub-sub">2. Xem cách gửi bản sao</Link><span>Gửi 6 lượt, sau đó thử hủy để thấy ứng dụng nào nhận tin.</span></li>
+            <li><Link href="/bang-chung">3. Kiểm chứng kết quả</Link><span>Đối chiếu yêu cầu đề, xem nhật ký và thử ít nhất một tình huống lỗi.</span></li>
+          </ol>
+        </section>
+        <details className="learn-more"><summary>Các phần mềm tham gia làm gì?</summary><div className="disclosure-body">
+          <h2>
+            Khi sinh viên đăng ký học phần, ai
             cần biết?
           </h2>
           <div className="systems">
@@ -113,11 +145,11 @@ export function Home() {
               </div>
             ))}
           </div>
-        </section>
+        </div></details>
 
-        <section className="home-sec">
+        <details className="learn-more"><summary>Vì sao cần RabbitMQ thay vì gọi trực tiếp?</summary><div className="disclosure-body">
           <h2>
-            <span className="sec-no">2</span>Vì sao cần RabbitMQ?
+            Vì sao cần RabbitMQ?
           </h2>
           <div className="compare">
             <figure>
@@ -137,67 +169,8 @@ export function Home() {
               </figcaption>
             </figure>
           </div>
-        </section>
+        </div></details>
 
-        <section className="home-sec">
-          <h2>
-            <span className="sec-no">3</span>Hai cách RabbitMQ chuyển tin
-          </h2>
-          <div className="compare">
-            <figure>
-              <FigQueue />
-              <figcaption>
-                <b>(i) Message Queue – chia việc.</b> Một hộp thư chung, ba nhân
-                viên tài chính (worker) cùng lấy thư ra lập hóa đơn. Mỗi thư chỉ
-                một người xử lý, nên đông người thì xử lý nhanh hơn.
-                <Link href="/message-queue" className="fig-link">
-                  Thử cách (i) →
-                </Link>
-              </figcaption>
-            </figure>
-            <figure>
-              <FigPubSub />
-              <figcaption>
-                <b>(ii) Publish/Subscribe – gửi bản sao.</b> RabbitMQ sao tin
-                cho mọi hệ thống đã đăng ký nhận. Mỗi hệ thống chỉ nhận loại tin
-                mình đăng ký: Nhật ký đăng ký mới nhận tin “đăng ký” nhưng không nhận tin
-                “hủy”.
-                <Link href="/pub-sub" className="fig-link">
-                  Thử cách (ii) →
-                </Link>
-              </figcaption>
-            </figure>
-          </div>
-        </section>
-
-        <section className="home-sec">
-          <h2>
-            <span className="sec-no">4</span>Tự thử
-          </h2>
-          <ol className="page-list">
-            <li>
-              <Link href="/message-queue">Message Queue</Link>
-              <span>
-                Bấm “Đăng ký”, xem ba worker chia nhau lấy tin và hóa đơn được
-                lập ra sao.
-              </span>
-            </li>
-            <li>
-              <Link href="/pub-sub">Publish/Subscribe</Link>
-              <span>
-                Một lượt đăng ký tới bốn hệ thống: ghi nhận học phí, thư báo, thống kê,
-                nhật ký đăng ký mới. Thử cả nút “Hủy”.
-              </span>
-            </li>
-            <li>
-              <Link href="/bang-chung">Bằng chứng</Link>
-              <span>
-                Phần dành cho người chấm: đối chiếu kết quả, cấu hình đọc từ
-                RabbitMQ, nhật ký gốc.
-              </span>
-            </li>
-          </ol>
-        </section>
       </main>
       <SiteFoot />
     </>

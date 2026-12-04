@@ -4,6 +4,7 @@
 // Trang 2 và 3 là hai cách chuyển tin mà đề yêu cầu, đặt tên đúng như trong đề.
 
 import Link from "next/link";
+import { MotionControl } from "./MotionControl";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CONN_TEXT, REPO } from "@/lib/scenarios";
@@ -44,6 +45,7 @@ export function SiteHeader({ conn }: { conn?: ConnState }) {
           <span>Nhập môn Tích hợp hệ thống · Chủ đề 07</span>
         </Link>
         <nav className="mh-nav" aria-label="Liên kết">
+          <MotionControl />
           {conn && (
             <span className={`live live-${conn}`}>
               <i />

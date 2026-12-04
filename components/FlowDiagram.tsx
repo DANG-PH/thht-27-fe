@@ -276,7 +276,7 @@ export function FlowDiagram({
         <NodeBox box={lay.academic} kind="producer" title="Academic" tag="bên gửi"
           state={outboxPending > 0 ? "busy" : undefined} warn={outboxPending > 0}
           sub={outboxPending > 0 ? `outbox: ${outboxPending} chờ gửi bù` : "nơi sinh viên đăng ký"}>
-          <tspan className="node-big">{stats.published ?? "–"}</tspan>
+          <tspan key={stats.published} className="node-big value-update">{stats.published ?? "–"}</tspan>
           <tspan className="node-dim"> đã gửi (tổng)</tspan>
         </NodeBox>
 
@@ -303,7 +303,7 @@ export function FlowDiagram({
                 tag={lost ? "chưa ack" : busy ? "đang làm" : "bên nhận"} warn={lost || busy}
                 sub={lost ? `#${seq} đã chuyển cho ${takenBy}` : busy ? `đang làm #${seq}, chưa báo xong` : "lập hóa đơn học phí"}
                 state={lost ? "off" : busy ? "busy" : undefined}>
-                <tspan className="node-big">{stats.done.get(c.name) ?? (totals ? 0 : "–")}</tspan>
+                <tspan key={stats.done.get(c.name)} className="node-big value-update">{stats.done.get(c.name) ?? (totals ? 0 : "–")}</tspan>
                 <tspan className="node-dim"> đã xử lý (tổng)</tspan>
                 {dupN > 0 && <tspan className="node-dup">{`  ≡ ${dupN} trùng bị chặn`}</tspan>}
               </NodeBox>
@@ -318,7 +318,7 @@ export function FlowDiagram({
               <NodeBox box={c.box} kind="consumer" title={SUB_LABEL[c.name] ?? c.name}
                 tag={off ? "đang tắt" : "bên nhận"} warn={off} sub={SUB_ROLE[c.name] ?? c.name}
                 state={off ? "off" : busy ? "busy" : undefined}>
-                <tspan className="node-big">{stats.done.get(c.name) ?? (totals ? 0 : "–")}</tspan>
+                <tspan key={stats.done.get(c.name)} className="node-big value-update">{stats.done.get(c.name) ?? (totals ? 0 : "–")}</tspan>
                 <tspan className="node-dim"> đã xử lý (tổng)</tspan>
               </NodeBox>
             </g>

@@ -6,9 +6,9 @@ export const API = process.env.NEXT_PUBLIC_API_URL ?? "";
 export const REPO = "https://github.com/DANG-PH/thht-27";
 
 export const CONN_TEXT = {
-  connecting: "đang kết nối Dashboard",
-  open: "đã kết nối Dashboard",
-  error: "mất kết nối Dashboard, đang thử lại",
+  connecting: "đang kết nối máy chủ",
+  open: "đã kết nối máy chủ",
+  error: "mất kết nối, đang thử lại",
 } as const;
 
 export interface Fault {
@@ -34,7 +34,7 @@ export const SCENARIOS: Record<
     path: "/message-queue",
     kicker: "Cách (i) · chia việc",
     name: "Message Queue",
-    lead: "Ba worker cùng chia việc từ một hàng đợi. Mỗi lần giao chỉ một worker nhận tin; gửi lô để thấy rõ cách chia tải.",
+    lead: "Ba tiến trình xử lý (worker) chia nhau một hàng đợi. Bấm Gửi 12 lượt để xem chúng chia việc và lập hóa đơn.",
     resultsTitle: "Hóa đơn của lần gửi đang chọn",
     resultsLead: "Mỗi lượt đăng ký thành một hóa đơn. Cột Worker cho biết worker nào đã lấy tin đó.",
     faults: [
@@ -66,7 +66,7 @@ export const SCENARIOS: Record<
     path: "/pub-sub",
     kicker: "Cách (ii) · gửi bản sao",
     name: "Publish/Subscribe",
-    lead: "Một sự kiện được chép tới nhiều ứng dụng, mỗi ứng dụng có hàng đợi riêng. Thử đăng ký rồi hủy để thấy Audit chỉ nhận tin đăng ký mới.",
+    lead: "Một sự kiện được gửi tới nhiều ứng dụng. Gửi lô mẫu, rồi thử hủy một học phần: Nhật ký đăng ký mới sẽ không nhận tin hủy.",
     resultsTitle: "Các ứng dụng xử lý lần gửi này ra sao?",
     resultsLead: "Finance, Notification và Analytics nhận bản sao theo đăng ký. Nhật ký đăng ký mới xuất hiện sau khi subscriber mới tham gia.",
     faults: [

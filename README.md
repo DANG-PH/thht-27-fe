@@ -115,3 +115,14 @@ Cả Message Queue và Pub/Sub dùng bộ đếm cộng dồn từ toàn bộ nh
 Màu nhận diện vai trò: xanh dương (bên gửi), hổ phách (RabbitMQ), xanh ngọc (bên nhận), đỏ (lỗi); giữ hình và nhãn chữ khi không phân biệt màu. Hộp lỗi hiện lý do gốc từ server và nhận diện tin thử bằng ghi nhận Academic, không đoán chỉ từ đuôi ID.
 
 Nguyên tắc màu: [W3C Use of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) — màu hỗ trợ nhận diện, không là dấu hiệu duy nhất. Menu điện thoại dùng hai cột; nút Thử demo đặt trước ghi chú và tên nhóm.
+
+
+## Luồng trình bày và hiệu ứng
+
+- Giới thiệu đưa hai mô hình lên trước; vai trò từng phần mềm và so sánh gọi trực tiếp nằm trong mục mở rộng có tên rõ ràng.
+- Message Queue/Pub/Sub có ba bước: gửi mẫu → xem tin di chuyển → đọc kết quả. Tự chọn/hủy học phần, lịch sử, bảng hóa đơn/hoạt động và lệnh thử lỗi mở khi cần. Yêu cầu kiểm thử ít nhất một lỗi vẫn giữ nguyên.
+- Bằng chứng ưu tiên các yêu cầu chính. Các phép thử lỗi và ma trận từng event mở riêng; ID gốc còn trong phần theo dõi, log và JSON.
+- Nút **Hiệu ứng: bật/tắt** dùng chung cả bốn trang, nhớ lựa chọn trên trình duyệt. Mặc định theo `prefers-reduced-motion`; người xem có thể chủ động bật lại. Tắt hiệu ứng không dừng gửi tin hay cập nhật số liệu (khác nút Tạm dừng để đọc).
+- Hình minh họa trang chủ chạy vòng theo nguyên lý, dừng khi ngoài màn hình/tab ẩn. Sơ đồ demo chỉ chuyển động khi có nhật ký mới; worker nổi viền khi thực sự đang nhận xử lý. Phản hồi gửi, kết quả, tab và bản ghi mới có hiệu ứng ngắn; không giả lập tăng số đếm.
+
+Thiết kế tham khảo [NN/g Progressive Disclosure](https://www.nngroup.com/articles/progressive-disclosure/) và [W3C Pause, Stop, Hide](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html). Đây là tự nghiệm thu theo tác vụ, chưa phải nghiên cứu với người dùng độc lập hoặc chứng nhận WCAG.

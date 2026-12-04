@@ -64,7 +64,7 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
 
           <div className="sc-right">
             <div className="flow-box" id="luong-thong-diep">
-              <h2 className="flow-heading">Đường đi của thông điệp</h2>
+              <h2 className="flow-heading"><span className="flow-step">2</span> Theo dõi tin di chuyển</h2>
               <div className="flow-stage">
                 {!sent && (
                   <p className="flow-hint" aria-hidden="true">
@@ -73,7 +73,7 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
                     gửi tin
                   </p>
                 )}
-                <p className="diagram-note">Bộ đếm trên sơ đồ cộng dồn từ nhật ký toàn hệ thống. Khung kết quả bên dưới chỉ tính lần gửi bạn chọn.</p>
+                <p className="diagram-note">Sơ đồ trực tiếp · Số tổng cộng dồn. Kết quả của lần gửi nằm ngay bên dưới.</p>
                 <p className="flow-scroll-hint">Vuốt ngang trong sơ đồ để xem đầy đủ bên nhận →</p>
                 <div className="flow-wrap">
                   <FlowDiagram key={`${scenario}-${demo.paused}`}
@@ -87,6 +87,13 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
                   />
                 </div>
               </div>
+              <details className="diagram-help"><summary>Cách đọc sơ đồ này</summary>
+                <ul>
+                  <li><b>Đã gửi / đã xử lý (tổng):</b> cộng dồn toàn hệ thống, không về 0 khi gửi lô mới hay chọn lịch sử. Số tổng được cập nhật khoảng mỗi 2 giây.</li>
+                  <li><b>Chờ:</b> còn trong hàng đợi. <b>Đang xử lý:</b> đã giao cho bên nhận nhưng chưa báo xong. Hai số này giảm về 0 khi xử lý hết.</li>
+                  <li><b>Kết quả bên dưới:</b> chỉ đối chiếu các tin của lần gửi đang chọn.</li>
+                  {pubsub && <li><b>Đăng ký nhận tin (binding):</b> <code>student.*</code> nhận đăng ký và hủy; <code>#</code> nhận mọi loại tin; <code>student.enrolled</code> chỉ nhận đăng ký mới.</li>}
+                </ul>
               <p className="legend" aria-label="Chú thích hình">
                 <span>
                   <i className="g g-enrolled" />
@@ -115,19 +122,12 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
                   tin đang được xử lý
                 </span>
               </p>
-              <details className="diagram-help"><summary>Cách đọc sơ đồ này</summary>
-                <ul>
-                  <li><b>Đã gửi / đã xử lý (tổng):</b> cộng dồn toàn hệ thống, không về 0 khi gửi lô mới hay chọn lịch sử. Số tổng được cập nhật khoảng mỗi 2 giây.</li>
-                  <li><b>Chờ:</b> còn trong hàng đợi. <b>Đang xử lý:</b> đã giao cho bên nhận nhưng chưa báo xong. Hai số này giảm về 0 khi xử lý hết.</li>
-                  <li><b>Kết quả bên dưới:</b> chỉ đối chiếu các tin của lần gửi đang chọn.</li>
-                  {pubsub && <li><b>Đăng ký nhận tin (binding):</b> <code>student.*</code> nhận đăng ký và hủy; <code>#</code> nhận mọi loại tin; <code>student.enrolled</code> chỉ nhận đăng ký mới.</li>}
-                </ul>
               </details>
             </div>
 
-            {typeof dlq === "number" && dlq > 0 && <p className="dlq-note"><b>Hộp lỗi đang giữ {dlq} tin của toàn hệ thống.</b> Tin bị từ chối được giữ riêng, kể cả các ca “Gửi tin lỗi” trước đó; chúng không tăng số đã xử lý. <Link href={`/bang-chung?tab=dlq#${pubsub ? "ii" : "i"}`}>Xem tin và lý do →</Link></p>}
-            <RunToolbar {...demo} togglePaused={demo.togglePaused} />
-            <RunOutcome run={demo.run} records={records} scenario={scenario} payload={demo.payload} error={demo.error} />
+            {typeof dlq === "number" && dlq > 0 && <details className="dlq-context"><summary>Hộp lỗi chung đang giữ {dlq} tin — xem nguyên nhân</summary><p className="dlq-note"><b>Hộp lỗi đang giữ {dlq} tin của toàn hệ thống.</b> Tin bị từ chối được giữ riêng, kể cả các ca “Gửi tin lỗi” trước đó; chúng không tăng số đã xử lý. <Link href={`/bang-chung?tab=dlq#${pubsub ? "ii" : "i"}`}>Xem tin và lý do →</Link></p></details>}
+            <RunOutcome numbered run={demo.run} records={records} scenario={scenario} payload={demo.payload} error={demo.error} />
+            <details className="history-tools"><summary>Xem lại lần gửi hoặc lưu bằng chứng</summary><RunToolbar {...demo} togglePaused={demo.togglePaused} /></details>
             <Link className="proof-link" href={pubsub ? "/bang-chung#ii" : "/bang-chung#i"}>Xem chi tiết theo yêu cầu đề →</Link>
             <details className="explanation"><summary>Giải thích đường đi của tin</summary><Narration
               records={records}
@@ -139,7 +139,7 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
           </div>
         </section>
 
-        <section className="sc-results">
+        <section className="sc-results"><details className="details-section"><summary>{pubsub ? "Xem hoạt động của từng ứng dụng" : "Xem hóa đơn và worker phụ trách"}</summary><div className="disclosure-body">
           <p className="source-note">Các bảng dưới đây hiển thị hoạt động của lần gửi đang chọn từ nhật ký. Số hóa đơn thật được xác minh riêng ở khung kết quả.</p>
           <h2>{s.resultsTitle}</h2>
           <p className="sc-sub">{s.resultsLead}</p>
@@ -165,9 +165,9 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
               catalog={catalog}
             />
           )}
-        </section>
+        </div></details></section>
 
-        <section className="sc-faults">
+        <section className="sc-faults"><details className="details-section"><summary>Thử ít nhất một tình huống lỗi</summary><div className="disclosure-body">
           <h2>Thử tình huống lỗi</h2>
           <p className="sc-sub">
             Theo yêu cầu chung, cần thử ít nhất một lỗi hoặc ngoại lệ. Mỗi mục ghi cách thử và kết quả cần thấy. Lệnh chạy trên
@@ -195,7 +195,7 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
               </details>
             ))}
           </div>
-        </section>
+        </div></details></section>
 
         <nav className="next-links" aria-label="Trang tiếp theo">
           {pubsub ? (

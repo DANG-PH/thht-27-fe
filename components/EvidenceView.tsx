@@ -24,7 +24,7 @@ import { useScenario } from "@/lib/useScenario";
 // Một câu cho từng tab, ngay dưới hàng tab (đúng chỗ đang xem, không gom thành khung hướng dẫn).
 const HELP: Record<Tab, string> = {
   check:
-    'Nhóm đầu là nội dung chính của đề; nhóm sau kiểm tra yêu cầu chung về lỗi/ngoại lệ. Kết luận tính từ nhật ký. "Chưa thử" nghĩa là lần gửi đang chọn chưa có minh chứng cho mục đó. Có thể chọn lần gửi khác hoặc thực hiện theo hướng dẫn ở dòng tương ứng.',
+    'Đọc các yêu cầu chính trước. “Chưa thử” nghĩa là lần gửi đang chọn chưa có minh chứng; chọn lần khác hoặc làm theo hướng dẫn của mục đó.',
   topology:
     "Đọc trực tiếp từ RabbitMQ lúc này: có những queue nào, bao nhiêu chương trình đang đọc mỗi queue, loại tin nào vào queue nào.",
   dlq: "Tin bị bên nhận từ chối không bị xóa mà nằm lại trong hộp lỗi academic.dead-letter (dùng chung cho cả hai cách chuyển tin). Trang đọc rồi trả lại ngay, tin vẫn còn nguyên trong hộp.",
@@ -55,8 +55,7 @@ export function EvidenceView() {
         <header className="sc-head">
           <h1>Bằng chứng</h1>
           <p className="sc-lead">
-            Chọn cách chuyển tin, chọn lần gửi theo thời gian rồi mở loại bằng chứng cần xem.
-            Mỗi kết luận có dữ liệu đối chiếu; số liệu queue và Hộp lỗi là toàn hệ thống hiện tại.
+            Trang này dùng để chứng minh demo đáp ứng đề bài. Chọn mô hình, đọc kết luận; mở các tab khác khi cần kiểm tra nguyên nhân hoặc dữ liệu gốc.
           </p>
         </header>
         <StatusBanner conn={conn} queuesError={queuesError} />
@@ -112,7 +111,7 @@ export function EvidenceView() {
         </nav>
         <p className="tab-help">{HELP[tab]}</p>
 
-        <section role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} tabIndex={0}>
+        <section key={`${scenario}-${tab}`} className="evidence-panel" role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} tabIndex={0}>
         {tab === "check" && (demo.run && !demo.payload ? <p role="status" className="hint">Đang lấy bằng chứng cho kết quả đã chọn…</p> : (
           <>
             <CheckList
@@ -121,11 +120,12 @@ export function EvidenceView() {
               workers={workers}
               firstPublicationAt={demo.payload?.first_publication_at}
             />
+            <details className="event-matrix"><summary>Xem từng tin do bên nào xử lý</summary><div className="disclosure-body">
             {scenario === "work" ? (
               <WorkBoard records={records} />
             ) : (
               <PubSubBoard records={records} />
-            )}
+            )}</div></details>
           </>
         ))}
         {tab === "topology" && (
