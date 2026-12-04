@@ -7,7 +7,7 @@ Trang web trình diễn trực quan cho bài tập lớn **Nhập môn Tích h�
 - Backend (Go, RabbitMQ), báo cáo, kiểm thử: <https://github.com/DANG-PH/thht-27> – repo riêng, **không** chứa mã giao diện
 - Tài liệu học cho người làm FE: `hoc-tap/duc.pdf` trong repo private của nhóm `thht-27-noibo` (cần được thêm làm collaborator)
 
-Next.js 16 · React 19 · TypeScript. Chữ: Newsreader (tiêu đề, con số), IBM Plex Sans (nội dung), IBM Plex Mono (tên queue, event ID) – đều có dấu tiếng Việt. Không có thư viện giao diện ngoài: sơ đồ vẽ bằng SVG, CSS viết tay theo kiểu bài viết kỹ thuật, **cố định đen trắng** – trạng thái thể hiện bằng hình và chữ thay cho màu (● đăng ký, ○ hủy, ■ giao lại, ✕ từ chối). Cho người lần đầu xem: hướng dẫn 3 bước ở đầu trang và khung "Vừa xảy ra" kể lại từng lần gửi bằng lời (`components/Narration.tsx`). Có chế độ trình chiếu và bản điện thoại.
+Next.js 16 · React 19 · TypeScript. Chữ: Newsreader (tiêu đề, con số), IBM Plex Sans (nội dung), IBM Plex Mono (tên queue, event ID) – đều có dấu tiếng Việt. Không có thư viện giao diện ngoài: sơ đồ vẽ bằng SVG, CSS viết tay theo kiểu bài viết kỹ thuật, **nền sáng, màu theo vai trò** (xanh dương: gửi, hổ phách: RabbitMQ, xanh ngọc: nhận, đỏ: lỗi), đồng thời giữ hình và chữ cho trạng thái (● đăng ký, ○ hủy, ■ giao lại, ✕ từ chối). Cho người lần đầu xem: bắt đầu ở khung Gửi đăng ký học phần, xem sơ đồ rồi đọc Kết quả xử lý; phần Giải thích đường đi kể từng lần gửi bằng lời (`components/Narration.tsx`). Có chế độ trình chiếu và bản điện thoại.
 
 **Repo này là nơi duy nhất chứa mã giao diện.** Giao diện được deploy ở hai nơi:
 
@@ -68,7 +68,7 @@ next.config.ts                 /demo, /ung-dung (đường dẫn cũ) chuyển v
 components/SiteHeader.tsx      thanh đầu trang, điều hướng 4 trang, chế độ trình chiếu
 lib/scenarios.ts               chữ của hai cách chuyển tin (tiêu đề, mô tả, tình huống lỗi)
 lib/useScenario.ts             cách chuyển tin đang chọn ở trang Bằng chứng (#i / #ii trên địa chỉ)
-app/globals.css                toàn bộ giao diện: bảng màu đen trắng ở đầu file, phần "hình thay màu" ở cuối
+app/globals.css                toàn bộ giao diện: màu theo vai trò, bố cục desktop/mobile và ký hiệu đi kèm chữ
 components/Panel.tsx           khung chung của mọi khối
 app/api/*/route.ts             chỉ dùng khi chạy cùng máy với Dashboard: chuyển tiếp /api/*
 components/FlowDiagram.tsx     sơ đồ luồng – mỗi dòng nhật ký mới là một gói tin chạy trên sơ đồ
@@ -113,3 +113,5 @@ Chọn lịch sử bằng số tin và thời gian gửi; run ID chỉ hiện kh
 Cả Message Queue và Pub/Sub dùng bộ đếm cộng dồn từ toàn bộ nhật ký server (`/api/runs.totals`), không đếm lại từ cửa sổ SSE 3.000 dòng. Chọn lịch sử/gửi lô mới không xóa bộ đếm. Các gói tin chạy theo luồng SSE toàn hệ thống; khung kết quả và các bảng nghiệp vụ vẫn lọc riêng theo lần gửi để kiểm chứng. Nếu nguồn tổng chưa có, hiển thị “–”, không giả số 0. Bộ đếm cộng dồn tính trong nhật ký hiện giữ; reset/xóa nhật ký có chủ đích sẽ bắt đầu lại.
 
 Màu nhận diện vai trò: xanh dương (bên gửi), hổ phách (RabbitMQ), xanh ngọc (bên nhận), đỏ (lỗi); giữ hình và nhãn chữ khi không phân biệt màu. Hộp lỗi hiện lý do gốc từ server và nhận diện tin thử bằng ghi nhận Academic, không đoán chỉ từ đuôi ID.
+
+Nguyên tắc màu: [W3C Use of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) — màu hỗ trợ nhận diện, không là dấu hiệu duy nhất. Menu điện thoại dùng hai cột; nút Thử demo đặt trước ghi chú và tên nhóm.
