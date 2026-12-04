@@ -2735,3 +2735,16 @@ body { background:#f7f9fc; }
 .segmented button.on { background:#1d4ed8;border-color:#1d4ed8;color:white; }
 .dot-again { background:#a65a0a; }
 .dot-reject { border-color:#b42318; }
+
+@media (max-width:600px) {
+ .pages { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 6px; }
+ .pages a { min-width:0;margin:0;gap:6px;padding:8px 4px;min-height:44px;font-size:13px;white-space:normal; }
+ .pages-no { width:18px;height:18px;font-size:11px;flex:none; }
+ .hero { padding-top:26px;padding-bottom:28px; }
+ .hero h1 { font-size:34px; }
+ .hero-text { font-size:16px;line-height:1.55;margin-top:16px; }
+ .hero-actions { margin-top:20px;gap:10px; }
+ .hero-actions .btn { padding:10px 15px; }
+ .hero-team { gap:4px 10px;font-size:13px; }
+ .sc-head { padding:24px 0 16px; }
+}

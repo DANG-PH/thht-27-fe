@@ -65,17 +65,9 @@ export function Home() {
           </p>
           <h1>Đăng ký học phần qua RabbitMQ</h1>
           <p className="hero-text">
-            Khi một sinh viên đăng ký học phần, nhiều bộ phận trong trường cần
-            biết ngay. Dự án mô phỏng cách phần mềm của các bộ phận đó nhận được
-            tin này thông qua <b>RabbitMQ</b> – một phần mềm trung gian chuyển
-            tin, giống như bưu điện.
+            Khi sinh viên đăng ký học phần, phòng tài chính, thông báo và thống kê cần biết.
+            Dự án mô phỏng cách <b>RabbitMQ</b> chuyển tin giữa các phần mềm — giống một bưu điện.
           </p>
-          <p className="hero-note">
-            Đây là trang mô phỏng để trình bày bài tập: dữ liệu sinh viên là dữ
-            liệu học tập với tên ba thành viên nhóm, không cần đăng nhập. Bấm thử là các phần mềm chạy thật
-            trên máy chủ và gửi tin cho nhau qua RabbitMQ.
-          </p>
-          <p className="hero-team">Phạm Hải Đăng <span>·</span> Nguyễn Việt Hùng <span>·</span> Phạm Minh Đức</p>
           <div className="hero-actions">
             <Link href="/message-queue" className="btn btn-primary btn-lg">
               Thử demo
@@ -84,6 +76,13 @@ export function Home() {
               Đọc giải thích
             </a>
           </div>
+          <p className="hero-note">
+            Đây là trang mô phỏng để trình bày bài tập: dữ liệu sinh viên là dữ
+            liệu học tập với tên ba thành viên nhóm, không cần đăng nhập. Bấm thử là các phần mềm chạy thật
+            trên máy chủ và gửi tin cho nhau qua RabbitMQ.
+          </p>
+          <p className="hero-team">Phạm Hải Đăng <span>·</span> Nguyễn Việt Hùng <span>·</span> Phạm Minh Đức</p>
+
         </section>
 
         <section className="home-sec" id="cau-chuyen">

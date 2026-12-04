@@ -24,7 +24,7 @@ import { useScenario } from "@/lib/useScenario";
 // Một câu cho từng tab, ngay dưới hàng tab (đúng chỗ đang xem, không gom thành khung hướng dẫn).
 const HELP: Record<Tab, string> = {
   check:
-    'Nhóm đầu là nội dung chính của đề; nhóm sau kiểm tra yêu cầu chung về lỗi/ngoại lệ. Kết luận tính từ nhật ký. "Chưa thử" nghĩa là chưa làm thao tác đó; dòng ấy ghi luôn cách thử.',
+    'Nhóm đầu là nội dung chính của đề; nhóm sau kiểm tra yêu cầu chung về lỗi/ngoại lệ. Kết luận tính từ nhật ký. "Chưa thử" nghĩa là lần gửi đang chọn chưa có minh chứng cho mục đó. Có thể chọn lần gửi khác hoặc thực hiện theo hướng dẫn ở dòng tương ứng.',
   topology:
     "Đọc trực tiếp từ RabbitMQ lúc này: có những queue nào, bao nhiêu chương trình đang đọc mỗi queue, loại tin nào vào queue nào.",
   dlq: "Tin bị bên nhận từ chối không bị xóa mà nằm lại trong hộp lỗi academic.dead-letter (dùng chung cho cả hai cách chuyển tin). Trang đọc rồi trả lại ngay, tin vẫn còn nguyên trong hộp.",
