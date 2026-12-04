@@ -24,11 +24,11 @@ import { useScenario } from "@/lib/useScenario";
 // Một câu cho từng tab, ngay dưới hàng tab (đúng chỗ đang xem, không gom thành khung hướng dẫn).
 const HELP: Record<Tab, string> = {
   check:
-    'Mỗi dòng là một yêu cầu của đề, kết luận tính từ nhật ký. "Chưa thử" nghĩa là chưa làm thao tác đó; dòng ấy ghi luôn cách thử.',
+    'Nhóm đầu là nội dung chính của đề; nhóm sau là thử lỗi bổ sung. Kết luận tính từ nhật ký. "Chưa thử" nghĩa là chưa làm thao tác đó; dòng ấy ghi luôn cách thử.',
   topology:
     "Đọc trực tiếp từ RabbitMQ lúc này: có những queue nào, bao nhiêu chương trình đang đọc mỗi queue, loại tin nào vào queue nào.",
   dlq: "Tin bị bên nhận từ chối không bị xóa mà nằm lại trong hộp lỗi academic.dead-letter (dùng chung cho cả hai cách chuyển tin). Trang đọc rồi trả lại ngay, tin vẫn còn nguyên trong hộp.",
-  log: "80 dòng mới nhất các chương trình ghi ra (mỗi chương trình một file nhật ký). Mọi con số trên trang web đều tính từ các dòng này.",
+  log: "Tối đa 80 dòng khớp bộ lọc của lần gửi đang chọn. Kết quả tổng hợp dùng nhật ký đầy đủ; số hóa đơn được đối chiếu riêng với CSDL Finance.",
 };
 
 export function EvidenceView() {
@@ -58,7 +58,7 @@ export function EvidenceView() {
         </header>
         <StatusBanner conn={conn} queuesError={queuesError} />
         <RunToolbar {...demo} />
-        <RunOutcome records={records} scenario={scenario} payload={demo.payload} error={demo.error} />
+        <RunOutcome run={demo.run} records={records} scenario={scenario} payload={demo.payload} error={demo.error} />
 
         <div className="ev-pick">
           <span className="ev-pick-label">Cách chuyển tin</span>

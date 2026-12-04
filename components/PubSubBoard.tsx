@@ -11,7 +11,7 @@ import { TYPE_LABEL } from "@/lib/topic";
 import type { EvRecord } from "@/lib/types";
 
 /**
- * Kịch bản (ii): ma trận sự kiện × subscriber của lần gửi gần nhất – cùng quy tắc với cmd/verify:
+ * Kịch bản (ii): ma trận sự kiện × subscriber của lần gửi đang chọn – cùng quy tắc với cmd/verify:
  * subscriber chỉ phải có bản sao của những sự kiện khớp binding của nó.
  */
 export function PubSubBoard({ records }: { records: EvRecord[] }) {
@@ -101,7 +101,7 @@ export function PubSubBoard({ records }: { records: EvRecord[] }) {
       <header>
         <h4>Chi tiết: tin nào tới hệ thống nào</h4>
         <p className="hint">
-          Mỗi hàng là một tin của lần gửi gần nhất. ✓ đã xử lý · … đang xử lý ·
+          Mỗi hàng là một tin của lần gửi đang chọn. ✓ đã xử lý · … đang xử lý ·
           ✗ chưa nhận (hệ thống đang tắt, tin chờ trong queue của nó) · – không
           đăng ký loại tin này nên không có bản sao · · hệ thống bật sau lần
           gửi.

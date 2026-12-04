@@ -2638,3 +2638,17 @@ html.present .foot, html.present .sc-faults, html.present .next-links { display:
 .hero-team { display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin-top:20px;font-size:14px;color:var(--ink-2); }
 .hero-team span { color:var(--rule-strong); }
 .sc-results .panel { box-shadow:0 2px 6px rgb(0 0 0 / 3%); }
+
+/* Nhận diện kết quả bằng số tin và thời gian; mã kỹ thuật chỉ mở khi cần. */
+.run-toolbar > .run-help { flex:1 1 340px; }
+.run-technical { flex:0 1 auto;max-width:100%;font-size:14px; }
+.run-technical[open] { flex-basis:100%; }
+.run-technical summary { cursor:pointer;color:var(--ink-3);padding:6px 0; }
+.run-technical code { white-space:normal;overflow-wrap:anywhere; }
+.check-group { margin:26px 0; }
+.check-group h3 { font-family:var(--serif);font-size:23px;font-weight:500;margin-bottom:8px; }
+.proof-link { justify-self:start;font-size:14px;font-weight:600;text-underline-offset:4px; }
+.subscriber-proof { border-top:1px solid var(--rule);padding-top:12px;margin-top:16px; }
+.subscriber-proof summary { cursor:pointer;font-weight:600;line-height:1.5;min-height:42px; }
+.subscriber-proof ol { padding-left:22px;font-size:15px;line-height:1.65; }
+@media (max-width:600px) { .run-technical { width:100%; } }

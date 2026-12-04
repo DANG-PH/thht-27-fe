@@ -44,7 +44,7 @@ export function CheckList({
     <div className="ev">
       {info ? (
         <p className="run-info">
-          Lần gửi gần nhất: <b>{info.count} tin</b> lúc {info.at}{" "}
+          Kết quả đang chọn: <b>{info.count} tin</b> lúc {info.at}{" "}
           <span className="muted">
             (mã <code>{info.firstId}</code>
             {info.count > 1 && (
@@ -62,24 +62,26 @@ export function CheckList({
           <Link href={page}>{pageName}</Link>, bấm gửi vài tin rồi quay lại đây.
         </p>
       )}
-      <ol className="checks">
-        {checks.map((c) => (
-          <li key={c.title} className={`check ${c.verdict}`}>
-            <span className="check-mark" aria-hidden="true">
-              {MARK[c.verdict]}
-            </span>
-            <div className="check-body">
-              <p className="check-title">
-                {c.title} <span className="check-code">{c.code}</span>
-              </p>
-              <p className="check-detail">{c.detail}</p>
-            </div>
-            <span className={`verdict v-${c.verdict}`}>{LABEL[c.verdict]}</span>
-          </li>
-        ))}
-      </ol>
+      {[
+        {title: "Nội dung chính của đề", items: checks.filter(c => ["T1", "T4", "T6", "T10"].includes(c.code))},
+        {title: "Thử lỗi bổ sung", items: checks.filter(c => !["T1", "T4", "T6", "T10"].includes(c.code))},
+      ].filter(group => group.items.length).map(group => (
+        <section className="check-group" key={group.title}>
+          <h3>{group.title}</h3>
+          <ol className="checks">{group.items.map(c => (
+            <li key={c.title} className={`check ${c.verdict}`}>
+              <span className="check-mark" aria-hidden="true">{MARK[c.verdict]}</span>
+              <div className="check-body">
+                <p className="check-title">{c.title} <span className="check-code">{c.code}</span></p>
+                <p className="check-detail">{c.detail}</p>
+              </div>
+              <span className={`verdict v-${c.verdict}`}>{LABEL[c.verdict]}</span>
+            </li>
+          ))}</ol>
+        </section>
+      ))}
       <p className="check-foot">
-        Mã T1, T2… là số thứ tự bài kiểm thử trong báo cáo (mục 5.2). Các dòng trên đối chiếu nhật ký của lần thử đang chọn. CSDL hóa đơn được xác minh riêng ở khung kết quả; công cụ kiểm thử đầy đủ là{" "}
+        Mã T1, T2… là số thứ tự bài kiểm thử trong báo cáo (mục 5.2). Các dòng trên đối chiếu nhật ký của lần gửi đang chọn. CSDL hóa đơn được xác minh riêng ở khung kết quả; công cụ kiểm thử đầy đủ là{" "}
         <code>cmd/verify</code> của nhóm.
       </p>
     </div>

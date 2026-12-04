@@ -102,3 +102,7 @@ Kiểm tra: `npm test && npm run typecheck && npm run build`. Regression suite b
 Cơ sở thiết kế: [RabbitMQ confirms](https://www.rabbitmq.com/docs/confirms), [NN/g usability heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/), [progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/), [W3C Tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/), [pause/stop/hide](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html).
 
 Dữ liệu demo hiện dùng Phạm Hải Đăng (SV001), Nguyễn Việt Hùng (SV002), Phạm Minh Đức (SV003), với 12 lượt đăng ký mẫu cho 4 học phần. Mã SV là mã giả lập. Nút gửi lô luôn hiển thị; thử tin lỗi nằm trong mục mở thêm.
+
+## Nhãn kết quả khi trình diễn
+
+Chọn lịch sử bằng số tin và thời gian gửi; run ID chỉ hiện khi mở “Chi tiết đối chiếu”, vẫn giữ nguyên trong URL, JSON và dữ liệu nguồn. Màn hình demo dùng “Hoàn tất” cho lô đã xử lý đủ; kết luận “Đạt” theo từng yêu cầu nằm ở trang Bằng chứng. Checklist tách nội dung chính của đề khỏi thử lỗi bổ sung. Event ID vẫn hiển thị đầy đủ ở phần theo dõi sự kiện, ma trận và nhật ký vì đây là yêu cầu của đề.

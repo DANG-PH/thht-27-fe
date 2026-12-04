@@ -42,7 +42,7 @@ const SYSTEMS: {
   {
     name: "Thống kê",
     code: "Analytics",
-    job: "Nhận mọi loại tin để thống kê lượt đăng ký, lượt hủy và biến động theo học phần trong lần thử.",
+    job: "Nhận mọi loại tin để thống kê lượt đăng ký, lượt hủy và biến động theo học phần trong lần gửi.",
   },
   {
     name: "Nhật ký đăng ký mới",

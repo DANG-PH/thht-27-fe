@@ -171,7 +171,7 @@ export function FinanceApp({ records, scenario, catalog }: { records: EvRecord[]
               })}
             </tbody>
           </table>
-          {rows.length > 8 && <p className="hint">Đang hiển thị 8/{rows.length} hóa đơn trong lần thử. Xem toàn bộ event ID ở khung kết quả hoặc tải bằng chứng JSON.</p>}
+          {rows.length > 8 && <p className="hint">Đang hiển thị 8/{rows.length} hóa đơn trong lần gửi. Xem toàn bộ event ID ở khung kết quả hoặc tải bằng chứng JSON.</p>}
         </div>
       )}
     </Panel>
@@ -189,9 +189,9 @@ function FinanceActivity({ records, catalog }: { records: EvRecord[]; catalog: C
           <span>Ghi nhận đăng ký <b>{enrolled}</b></span>
           <span>Ghi nhận hủy <b>{dropped}</b></span>
         </div>
-        <p className="hint">Hoạt động của lần thử đang chọn từ log Finance; số tiền là học phí tham chiếu, không phải sổ hóa đơn hay giao dịch hoàn tiền.</p>
+        <p className="hint">Hoạt động của lần gửi đang chọn từ log Finance; số tiền là học phí tham chiếu, không phải sổ hóa đơn hay giao dịch hoàn tiền.</p>
       </div>
-      {rows.length === 0 ? <p className="empty">Chưa có sự kiện được Finance xử lý trong lần thử này.</p> : (
+      {rows.length === 0 ? <p className="empty">Chưa có sự kiện được Finance xử lý trong lần gửi này.</p> : (
         <div className="table-wrap"><table>
           <thead><tr><th>Sự kiện</th><th>Sinh viên · học phần</th><th className="right">Học phí tham chiếu</th><th>Ghi nhận</th></tr></thead>
           <tbody>{rows.slice(0, 8).map((r) => (
@@ -202,7 +202,7 @@ function FinanceActivity({ records, catalog }: { records: EvRecord[]; catalog: C
               <td><span className={isDrop(r) ? "state drop" : "state"}>{isDrop(r) ? "Hủy nghĩa vụ học phí" : "Đăng ký học phí"}</span></td>
             </tr>
           ))}</tbody>
-        </table>{rows.length > 8 && <p className="hint">Đang hiển thị 8/{rows.length} hoạt động trong lần thử. Xem đầy đủ ở Nhật ký hoặc bằng chứng JSON.</p>}</div>
+        </table>{rows.length > 8 && <p className="hint">Đang hiển thị 8/{rows.length} hoạt động trong lần gửi. Xem đầy đủ ở Nhật ký hoặc bằng chứng JSON.</p>}</div>
       )}
     </Panel>
   );
@@ -315,7 +315,7 @@ export function AnalyticsApp({ records, catalog }: { records: EvRecord[]; catalo
           );
         })}
       </div>
-      <p className="hint">Chỉ đếm hoạt động của lần thử đang chọn: +đăng ký / −hủy. Biến động có thể âm; đây không phải tổng sinh viên đang học. Analytics nhận mọi loại tin (#).</p>
+      <p className="hint">Chỉ đếm hoạt động của lần gửi đang chọn: +đăng ký / −hủy. Biến động có thể âm; đây không phải tổng sinh viên đang học. Analytics nhận mọi loại tin (#).</p>
     </Panel>
   );
 }

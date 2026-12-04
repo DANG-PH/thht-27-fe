@@ -73,7 +73,7 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
                     gửi tin
                   </p>
                 )}
-                <p className="diagram-note">Tin đã xử lý: lần thử đang chọn. Queue và kết nối: số liệu toàn hệ thống hiện tại. Trên màn hình hẹp, cuộn ngang để đọc sơ đồ.</p>
+                <p className="diagram-note">Tin đã xử lý: lần gửi đang chọn. Queue và kết nối: số liệu toàn hệ thống hiện tại. Trên màn hình hẹp, cuộn ngang để đọc sơ đồ.</p>
                 <div className="flow-wrap">
                   <FlowDiagram key={`${demo.run}-${demo.paused}`}
                     scenario={scenario}
@@ -115,8 +115,9 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
               </p>
             </div>
 
-            <RunOutcome records={records} scenario={scenario} payload={demo.payload} error={demo.error} />
-            <details className="explanation"><summary>Giải thích từng bước của lần thử</summary><Narration
+            <RunOutcome run={demo.run} records={records} scenario={scenario} payload={demo.payload} error={demo.error} />
+            <Link className="proof-link" href={pubsub ? "/bang-chung#ii" : "/bang-chung#i"}>Xem chi tiết theo yêu cầu đề →</Link>
+            <details className="explanation"><summary>Giải thích đường đi của tin</summary><Narration
               records={records}
               scenario={scenario}
               queues={queueMap}
@@ -127,7 +128,7 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
         </section>
 
         <section className="sc-results">
-          <p className="source-note">Các bảng dưới đây hiển thị hoạt động của lần thử đang chọn từ nhật ký. Số hóa đơn thật được xác minh riêng ở khung kết quả.</p>
+          <p className="source-note">Các bảng dưới đây hiển thị hoạt động của lần gửi đang chọn từ nhật ký. Số hóa đơn thật được xác minh riêng ở khung kết quả.</p>
           <h2>{s.resultsTitle}</h2>
           <p className="sc-sub">{s.resultsLead}</p>
           {pubsub ? (
@@ -143,7 +144,7 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
                 queue={queueMap.get("notification.events")}
               />
               <AnalyticsApp records={records} catalog={catalog} />
-              <EnrollmentAudit records={records} />
+              <EnrollmentAudit records={records} catalog={catalog} />
             </div>
           ) : (
             <FinanceApp

@@ -51,9 +51,9 @@ export function RegistrationPortal({
         setMsg({ ok: false, text: data.error ?? `HTTP ${res.status}` });
       } else {
         const ids = (data as SendResult).event_ids;
-        const label =
-          ids.length === 1 ? `1 tin (mã ${ids[0]})` : `${ids.length} tin (mã ${ids[0]} … ${ids[ids.length - 1]})`;
-        setMsg({ ok: true, text: `Academic đã tiếp nhận ${label} vào outbox. Theo dõi xác nhận RabbitMQ và kết quả bên nhận ở bên phải.` });
+        setMsg({ ok: true, text: body.bad_only
+          ? "Đã tiếp nhận 1 tin lỗi để kiểm tra. Xem kết quả từ chối ở bên phải và nội dung trong Hộp lỗi."
+          : `Đã tiếp nhận ${ids.length} tin. Theo dõi đường đi và kết quả xử lý ở bên phải.` });
         onSent?.({...data,event_type:body.type==="dropped"?"student.dropped":"student.enrolled",created_at:Date.now()} as AcceptedRun);
       }
     } catch (e) {

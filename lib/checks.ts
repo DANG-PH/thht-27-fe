@@ -226,7 +226,7 @@ export function pubsubChecks(records: EvRecord[], firstPublicationAt?: string): 
     const waitingPublish = trails.filter(t => !t.published).length;
     const broken = repeated > 0 || wrongDelivery > 0;
     checks.push({ code: "T4", title: "Ba ứng dụng bắt buộc nhận đủ bản sao theo đăng ký", verdict: trails.length === 0 ? "untried" : broken ? "fail" : missing > 0 || requiredUnavailable || waitingPublish > 0 ? "pending" : "pass",
-        detail: trails.length === 0 ? "Chưa có sự kiện hợp lệ trong lần thử này." :
+        detail: trails.length === 0 ? "Chưa có sự kiện hợp lệ trong lần gửi này." :
             broken ? `${repeated} sự kiện có xử lý lặp; ${wrongDelivery} bản sao nhận sai đăng ký.` :
                 `${counts}.${waitingPublish ? ` Còn ${waitingPublish} sự kiện trong outbox.` : ""}${requiredUnavailable ? " Chưa đủ đăng ký của Finance, Notification và Analytics tại thời điểm phát." : ""}` });
     const added = subs.filter(s => !required.includes(s.service) && s.starts.some(x => x.new_queue && firstPublicationAt && Date.parse(firstPublicationAt) < Date.parse(x.ts)));

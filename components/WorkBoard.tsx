@@ -67,7 +67,7 @@ export function WorkBoard({ records }: { records: EvRecord[] }) {
       <header>
         <h4>Chi tiết: tin nào do worker nào xử lý</h4>
         <p className="hint">
-          Mỗi hàng là một worker, mỗi ô là một tin của lần gửi gần nhất (số cuối
+          Mỗi hàng là một worker, mỗi ô là một tin của lần gửi đang chọn (số cuối
           trong mã tin). Một tin chỉ được <b>xong</b> ở một hàng; lần nhận trước
           chưa ack thì ô bị gạch, tin đó hiện lại ở hàng khác với dấu ↻. Rê
           chuột lên ô để xem sinh viên, học phần.
