@@ -71,6 +71,8 @@ export function Narration({
     const evs = new Map<string, Ev>();
     const queued = new Set<string>();
     const published = new Set<string>();
+    // Lúc RabbitMQ xác nhận đã nhận tin: so với lúc worker lấy tin để biết tin có phải xếp hàng không.
+    const publishedAt = new Map<string, number>();
     const steps: EvRecord[] = [];
     for (const r of records) {
       if (r.scenario !== scenario || runOf(r.event_id) !== run) continue;
@@ -87,6 +89,7 @@ export function Narration({
           });
         }
         (r.status === "queued" ? queued : published).add(r.event_id);
+        if (r.status === "published") publishedAt.set(r.event_id, Date.parse(r.ts));
       } else {
         steps.push(r);
       }
@@ -161,7 +164,56 @@ export function Narration({
     let ending: string | null = null;
 
     if (scenario === "work") {
-      // 3. Chia việc
+      // 3a. Tin có phải xếp hàng trong finance.work không: worker lấy tin muộn hơn lúc RabbitMQ nhận tin
+      //     quá 0,4 giây nghĩa là lúc đó không worker nào rảnh. Kèm thời gian một worker cần cho một tin.
+      if (valid.length > 0) {
+        let waited = 0;
+        let maxWait = 0;
+        let workMs = 0;
+        let nWork = 0;
+        let taken = 0;
+        for (const e of valid) {
+          const rs = byEv.get(e.id) ?? [];
+          const firstGet = rs.find((r) => r.status === "received");
+          const pub = publishedAt.get(e.id);
+          if (firstGet) taken++;
+          if (firstGet && pub !== undefined) {
+            const w = Date.parse(firstGet.ts) - pub;
+            if (w > 400) {
+              waited++;
+              maxWait = Math.max(maxWait, w);
+            }
+          }
+          const done = rs.find((r) => r.status === "processed");
+          const got = done && rs.filter((r) => r.status === "received" && r.instance === done.instance).pop();
+          if (done && got) {
+            workMs += Date.parse(done.ts) - Date.parse(got.ts);
+            nWork++;
+          }
+        }
+        const sec = (ms: number) => (ms / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 1 });
+        const workers = queues.get("finance.work")?.consumers;
+        if (taken > 0) {
+          out.push({
+            mark: "done",
+            text:
+              waited === 0 ? (
+                <>
+                  Lúc tin tới đang có worker rảnh nên RabbitMQ giao ngay, tin <b>không phải xếp hàng</b> trong finance.work.
+                  Hàng đợi chỉ dài ra khi tin tới nhanh hơn các worker xử lý kịp
+                  {nWork > 0 ? <> (mỗi worker cần khoảng {sec(workMs / nWork)} giây cho một tin)</> : null}.
+                </>
+              ) : (
+                <>
+                  <b>{waited === 1 ? "1 tin" : `${waited} tin`} phải xếp hàng</b> trong finance.work (lâu nhất {sec(maxWait)} giây) vì lúc
+                  đó {workers ? `cả ${workers}` : "các"} worker đều đang bận; worker nào xong tin trước thì lấy tin kế tiếp.
+                </>
+              ),
+          });
+        }
+      }
+
+      // 3b. Chia việc
       if (valid.length > 0) {
         const perWorker = new Map<string, number>();
         let done = 0;

@@ -108,11 +108,11 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
                 </span>
                 <span>
                   <i className="g g-ready" />
-                  tin đang chờ
+                  tin xếp hàng chờ
                 </span>
                 <span>
                   <i className="g g-unacked" />
-                  tin đang xử lý
+                  tin đang được xử lý
                 </span>
               </p>
             </div>
