@@ -34,7 +34,7 @@ export const SCENARIOS: Record<
     path: "/message-queue",
     kicker: "Cách (i) · chia việc",
     name: "Message Queue",
-    lead: "Một hàng đợi chung, ba worker cùng chia việc lập hóa đơn. Mỗi tin do một worker xử lý; gửi một lô để nhìn rõ cách chia tải.",
+    lead: "Ba worker cùng chia việc từ một hàng đợi. Mỗi lần giao chỉ một worker nhận tin; gửi lô để thấy rõ cách chia tải.",
     resultsTitle: "Hóa đơn của lần gửi đang chọn",
     resultsLead: "Mỗi lượt đăng ký thành một hóa đơn. Cột Worker cho biết worker nào đã lấy tin đó.",
     faults: [
