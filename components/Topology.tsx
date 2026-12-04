@@ -2,7 +2,7 @@ import type { Scenario } from "@/lib/derive";
 import { topicMatch } from "@/lib/topic";
 import type { BindingInfo, QueueInfo } from "@/lib/types";
 
-const TYPES = ["student.enrolled", "student.dropped", "payment.completed"];
+const TYPES = ["student.enrolled", "student.dropped"];
 
 /** Số bên đang đọc một queue (consumer), đọc từ RabbitMQ; 0 thì nhấn mạnh. */
 function Consumers({ q }: { q?: QueueInfo }) {
@@ -89,7 +89,7 @@ export function Topology({
 
   const byQueue = new Map<string, string[]>();
   for (const b of bindings)
-    byQueue.set(b.queue, [...(byQueue.get(b.queue) ?? []), b.key]);
+    if (b.queue !== "game.events") byQueue.set(b.queue, [...(byQueue.get(b.queue) ?? []), b.key]);
   const rows = [...byQueue.entries()].sort(([a], [b]) => a.localeCompare(b));
   return (
     <div className="ev">
@@ -151,8 +151,7 @@ export function Topology({
       <p className="check-foot">
         Mẫu đăng ký: <code>*</code> khớp đúng một từ, <code>#</code> khớp không
         hoặc nhiều từ. Vì vậy <code>student.*</code> nhận cả đăng ký lẫn hủy,{" "}
-        <code>#</code> nhận mọi loại tin (kể cả loại giả định{" "}
-        <code>payment.completed</code>), còn Game chỉ đăng ký{" "}
+        <code>#</code> nhận mọi loại tin, còn Nhật ký đăng ký mới chỉ đăng ký{" "}
         <code>student.enrolled</code> nên không nhận tin hủy. Tin bị từ chối ở
         các queue này cũng chuyển vào <code>academic.dead-letter</code>.
       </p>

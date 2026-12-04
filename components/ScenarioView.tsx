@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { AnalyticsApp, FinanceApp, NotificationApp } from "@/components/apps";
-import { CampusMap } from "@/components/CampusMap";
+import { EnrollmentAudit } from "@/components/EnrollmentAudit";
 import { FlowDiagram } from "@/components/FlowDiagram";
 import { Narration } from "@/components/Narration";
 import { RegistrationPortal } from "@/components/RegistrationPortal";
@@ -17,27 +17,22 @@ import { StatusBanner } from "@/components/StatusBanner";
 import { useCatalog } from "@/lib/catalog";
 import type { Scenario } from "@/lib/derive";
 import { API, SCENARIOS } from "@/lib/scenarios";
-import { useEventStream } from "@/lib/useEventStream";
+import { useDemo } from "@/lib/useDemo";
+import { RunToolbar } from "./RunToolbar";
+import { RunOutcome } from "./RunOutcome";
 
 export function ScenarioView({ scenario }: { scenario: Scenario }) {
-  const {
-    conn,
-    records,
-    queues,
-    bindings,
-    outboxPending,
-    queuesError,
-    version,
-  } = useEventStream(API);
-  const catalog = useCatalog(API);
+  const demo = useDemo(scenario);
+  const {conn,records,queues,bindings,outboxPending,queuesError,version}=demo;
+  const {catalog,error:catalogError} = useCatalog(API);
   const router = useRouter();
   // Gợi ý "bấm Đăng ký" chỉ hiện tới khi người xem tự gửi lần đầu.
   const [sent, setSent] = useState(false);
   const queueMap = useMemo(
-    () => new Map(queues.map((q) => [q.name, q])),
-    [queues],
+    () => new Map((queuesError || conn!=="open" ? [] : queues).map((q) => [q.name, q])),
+    [queues,queuesError,conn],
   );
-  const dlq = queueMap.get("academic.dead-letter")?.messages_ready ?? 0;
+  const dlq = queuesError ? "?" : queueMap.get("academic.dead-letter")?.messages_ready ?? "–";
   const s = SCENARIOS[scenario];
   const pubsub = scenario === "pubsub";
 
@@ -57,13 +52,15 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
           <p className="sc-lead">{s.lead}</p>
         </header>
         <StatusBanner conn={conn} queuesError={queuesError} />
+        <RunToolbar {...demo} togglePaused={demo.togglePaused} />
+        {catalogError&&<p className="banner bad" role="status">Chưa tải được danh sách từ Academic. Đang tự thử lại; kiểm tra Academic nếu tình trạng kéo dài.</p>}
 
         <section className="sc-stage">
           <RegistrationPortal
             api={API}
             scenario={scenario}
             catalog={catalog}
-            onSent={() => setSent(true)}
+            onSent={result => {setSent(true);demo.onAccepted(result);}}
           />
 
           <div className="sc-right">
@@ -76,8 +73,9 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
                     gửi tin
                   </p>
                 )}
+                <p className="diagram-note">Tin đã xử lý: lần thử đang chọn. Queue và kết nối: số liệu toàn hệ thống hiện tại. Trên màn hình hẹp, cuộn ngang để đọc sơ đồ.</p>
                 <div className="flow-wrap">
-                  <FlowDiagram
+                  <FlowDiagram key={`${demo.run}-${demo.paused}`}
                     scenario={scenario}
                     records={records}
                     version={version}
@@ -117,17 +115,19 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
               </p>
             </div>
 
-            <Narration
+            <RunOutcome records={records} scenario={scenario} payload={demo.payload} error={demo.error} />
+            <details className="explanation"><summary>Giải thích từng bước của lần thử</summary><Narration
               records={records}
               scenario={scenario}
               queues={queueMap}
               outboxPending={outboxPending}
               catalog={catalog}
-            />
+            /></details>
           </div>
         </section>
 
         <section className="sc-results">
+          <p className="source-note">Các bảng dưới đây hiển thị hoạt động của lần thử đang chọn từ nhật ký. Số hóa đơn thật được xác minh riêng ở khung kết quả.</p>
           <h2>{s.resultsTitle}</h2>
           <p className="sc-sub">{s.resultsLead}</p>
           {pubsub ? (
@@ -143,7 +143,7 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
                 queue={queueMap.get("notification.events")}
               />
               <AnalyticsApp records={records} catalog={catalog} />
-              <CampusMap records={records} />
+              <EnrollmentAudit records={records} />
             </div>
           ) : (
             <FinanceApp

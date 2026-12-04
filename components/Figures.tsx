@@ -8,7 +8,7 @@
 //   - Máy bật "giảm chuyển động" thì CSS ẩn các chấm (.fig-dot), hình vẫn đọc được như hình tĩnh.
 // Ký hiệu giống trang Thử demo: ● tin đăng ký, ○ tin hủy.
 
-const APPS = ["Finance", "Notification", "Analytics", "Game"];
+const APPS = ["Finance", "Notification", "Analytics", "Nhật ký đăng ký mới"];
 const appY = (i: number) => 14 + i * 48;
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
 
@@ -355,7 +355,7 @@ export function FigQueue() {
   );
 }
 
-/** (ii) RabbitMQ sao tin cho các hệ thống đã đăng ký: tin "đăng ký" ● tới cả 4; tin "hủy" ○ không tới Game. */
+/** (ii) RabbitMQ sao tin cho các hệ thống đã đăng ký: tin "đăng ký" ● tới cả 4; tin "hủy" ○ không tới Nhật ký đăng ký mới. */
 export function FigPubSub() {
   const T = 7;
   const cx = 168;
@@ -418,7 +418,7 @@ export function FigPubSub() {
           to={0.36}
         />
       ))}
-      {/* Tin "hủy": chỉ 3 bản, Game không đăng ký loại tin này. */}
+      {/* Tin "hủy": chỉ 3 bản, Nhật ký đăng ký mới không đăng ký loại tin này. */}
       <Dot
         T={T}
         x1={90}

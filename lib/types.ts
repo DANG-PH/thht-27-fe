@@ -68,3 +68,8 @@ export interface DeadLettersPayload {
   messages: DeadLetter[];
   error?: string;
 }
+
+export interface RunSummary { run: string; count: number; created_at: number }
+export interface RunEvent { event_id: string; event_type: string; student_id: string; course_id: string; malformed: boolean; created_at: number; published_at: number | null; invoice_count: number | null }
+export interface RunPayload { first_publication_at?: string; runs: RunSummary[]; run: string; scenario: string; events: RunEvent[]; records: EvRecord[]; database_verified: boolean; database_error?: string; checked_at: string }
+export interface AcceptedRun { run: string; target: string; event_ids: string[]; mode?: string; event_type?: string; created_at?: number }

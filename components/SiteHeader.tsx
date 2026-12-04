@@ -53,7 +53,7 @@ export function SiteHeader({ conn }: { conn?: ConnState }) {
           <button
             type="button"
             aria-pressed={present}
-            title="Phóng to cả trang 125% cho máy chiếu"
+            title="Bố cục và chữ phù hợp khi trình chiếu"
             onClick={() => setPresent((p) => !p)}
           >
             trình chiếu
@@ -74,7 +74,7 @@ export function SiteHeader({ conn }: { conn?: ConnState }) {
         {PAGES.map(([href, label], i) => (
           <Link
             key={href}
-            href={href}
+            href={href==="/bang-chung" && pathname==="/pub-sub"?"/bang-chung#ii":href==="/bang-chung"&&pathname==="/message-queue"?"/bang-chung#i":href}
             className={pathname === href ? "on" : undefined}
             aria-current={pathname === href ? "page" : undefined}
           >

@@ -9,8 +9,9 @@ export function useScenario(): [Scenario, (s: Scenario) => void] {
   const [scenario, setScenario] = useState<Scenario>("work");
   useEffect(() => {
     const h = window.location.hash;
+    const query = new URLSearchParams(window.location.search).get("scenario");
     let s: Scenario | null =
-      h === "#ii" ? "pubsub" : h === "#i" ? "work" : null;
+      h === "#ii" ? "pubsub" : h === "#i" ? "work" : query==="pubsub"?"pubsub":query==="work"?"work":null;
     if (!s) {
       try {
         const v = window.localStorage.getItem("scenario");
@@ -28,7 +29,10 @@ export function useScenario(): [Scenario, (s: Scenario) => void] {
     } catch {
       // bỏ qua
     }
-    window.history.replaceState(null, "", s === "pubsub" ? "#ii" : "#i");
+    const url=new URL(window.location.href);url.hash=s==="pubsub"?"ii":"i";
+    if(url.searchParams.get("scenario")!==s) url.searchParams.delete("run");
+    url.searchParams.set("scenario",s);
+    window.history.replaceState(null,"",url);
   };
   return [scenario, choose];
 }

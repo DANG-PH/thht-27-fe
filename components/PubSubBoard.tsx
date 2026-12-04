@@ -42,9 +42,8 @@ export function PubSubBoard({ records }: { records: EvRecord[] }) {
       </td>
       {subs.map((s) => {
         const mine = t.steps.filter((x) => x.service === s.service);
-        const done = mine.filter(
-          (x) => x.status === "processed" || x.status === "duplicate",
-        ).length;
+        const processed=mine.filter(x=>x.status==="processed").length;
+        const done=processed || (mine.some(x=>x.status==="duplicate")?1:0);
         if (!expects(s, t)) {
           if (mine.length > 0) {
             return (
@@ -76,8 +75,8 @@ export function PubSubBoard({ records }: { records: EvRecord[] }) {
         if (done > 0) {
           got.set(s.service, (got.get(s.service) ?? 0) + 1);
           return (
-            <td key={s.service} className="ok">
-              {done > 1 ? `✓×${done}` : "✓"}
+            <td key={s.service} className={done > 1 ? "miss" : "ok"}>
+              {done > 1 ? `Lặp ×${done}` : "✓"}
             </td>
           );
         }
@@ -118,7 +117,7 @@ export function PubSubBoard({ records }: { records: EvRecord[] }) {
                 <th key={s.service}>
                   {APP_NAME[s.service] ?? s.service}
                   <span className="th-binding">
-                    {currentBinding(s) ?? "student.enrolled"}
+                    {currentBinding(s) ?? "chưa có log đăng ký"}
                   </span>
                 </th>
               ))}

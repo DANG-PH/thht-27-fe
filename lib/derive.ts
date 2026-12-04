@@ -26,7 +26,7 @@ export function latestRun(
     if (
       r.service === "academic" &&
       r.scenario === scenario &&
-      r.status === "published" &&
+      (r.status === "published" || r.status === "queued") &&
       r.note !== "malformed"
     ) {
       return runOf(r.event_id);
@@ -42,6 +42,7 @@ export interface Trail {
   studentId?: string;
   courseId?: string;
   malformed: boolean;
+  published: boolean;
   steps: EvRecord[]; // bản ghi phía consumer, theo thời gian
 }
 
@@ -69,7 +70,9 @@ function trailsWhere(
   for (const r of records) {
     if (r.scenario !== scenario || !keep(r.event_id)) continue;
     if (r.service === "academic") {
-      if (r.status !== "published" || byId.has(r.event_id)) continue;
+      if (r.status !== "published" && r.status !== "queued") continue;
+      const existing = byId.get(r.event_id);
+      if (existing) { if (r.status === "published") { existing.published = true; existing.ts = r.ts; } continue; }
       byId.set(r.event_id, {
         id: r.event_id,
         ts: r.ts,
@@ -77,6 +80,7 @@ function trailsWhere(
         studentId: r.student_id,
         courseId: r.course_id,
         malformed: r.note === "malformed",
+        published: r.status === "published",
         steps: [],
       });
       order.push(r.event_id);
@@ -100,7 +104,7 @@ export interface Subscriber {
 export function subscribers(records: EvRecord[]): Subscriber[] {
   const seen = new Map<string, Subscriber>();
   for (const r of records) {
-    if (r.scenario !== "pubsub" || r.service === "academic") continue;
+    if (r.scenario !== "pubsub" || r.service === "academic" || r.service === "game") continue;
     let s = seen.get(r.service);
     if (!s) {
       s = {
@@ -110,7 +114,10 @@ export function subscribers(records: EvRecord[]): Subscriber[] {
       };
       seen.set(r.service, s);
     }
-    if (r.status === "subscribed") s.starts.push(r);
+    if (r.status === "subscribed") {s.starts.push(r);s.queue=r.queue??s.queue;}
+  }
+  for (const service of ["finance", "notification", "analytics"]) {
+    if (!seen.has(service)) seen.set(service,{service,queue:`${service}.events`,starts:[]});
   }
   return [...seen.values()].sort((a, b) => a.service.localeCompare(b.service));
 }

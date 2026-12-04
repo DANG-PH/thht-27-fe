@@ -6,7 +6,7 @@
 //   Hộp lỗi – các tin đang nằm trong academic.dead-letter
 //   Nhật ký – dòng log gốc, căn cứ của mọi con số trên web
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { CheckList } from "@/components/CheckList";
 import { DeadLetterBox } from "@/components/DeadLetterBox";
 import { EventFeed } from "@/components/EventFeed";
@@ -16,7 +16,9 @@ import { StatusBanner } from "@/components/StatusBanner";
 import { Topology } from "@/components/Topology";
 import { WorkBoard } from "@/components/WorkBoard";
 import { API, SCENARIOS, type Tab, TABS } from "@/lib/scenarios";
-import { useEventStream } from "@/lib/useEventStream";
+import { useDemo } from "@/lib/useDemo";
+import { RunToolbar } from "./RunToolbar";
+import { RunOutcome } from "./RunOutcome";
 import { useScenario } from "@/lib/useScenario";
 
 // Một câu cho từng tab, ngay dưới hàng tab (đúng chỗ đang xem, không gom thành khung hướng dẫn).
@@ -30,12 +32,14 @@ const HELP: Record<Tab, string> = {
 };
 
 export function EvidenceView() {
-  const { conn, records, queues, bindings, queuesError } = useEventStream(API);
   const [scenario, choose] = useScenario();
+  const demo=useDemo(scenario);
+  const {conn,records,queues,bindings,queuesError}=demo;
+  const tabRefs=useRef<(HTMLButtonElement|null)[]>([]);
   const [tab, setTab] = useState<Tab>("check");
   const queueMap = useMemo(
-    () => new Map(queues.map((q) => [q.name, q])),
-    [queues],
+    () => new Map((queuesError || conn!=="open" ? [] : queues).map((q) => [q.name, q])),
+    [queues,queuesError,conn],
   );
   const dlq = queueMap.get("academic.dead-letter")?.messages_ready ?? 0;
   const workers = queueMap.get("finance.work")?.consumers ?? 0;
@@ -53,6 +57,8 @@ export function EvidenceView() {
           </p>
         </header>
         <StatusBanner conn={conn} queuesError={queuesError} />
+        <RunToolbar {...demo} />
+        <RunOutcome records={records} scenario={scenario} payload={demo.payload} error={demo.error} />
 
         <div className="ev-pick">
           <span className="ev-pick-label">Cách chuyển tin</span>
@@ -77,11 +83,19 @@ export function EvidenceView() {
         </div>
 
         <nav className="ev-tabs" role="tablist" aria-label="Loại bằng chứng">
-          {TABS.map(([key, label]) => (
+          {TABS.map(([key, label],index) => (
             <button
               key={key}
               type="button"
               role="tab"
+              id={`tab-${key}`}
+              aria-controls={`panel-${key}`}
+              tabIndex={tab===key?0:-1}
+              ref={node=>{tabRefs.current[index]=node;}}
+              onKeyDown={e=>{
+                const next=e.key==="ArrowRight"?(index+1)%TABS.length:e.key==="ArrowLeft"?(index+TABS.length-1)%TABS.length:e.key==="Home"?0:e.key==="End"?TABS.length-1:-1;
+                if(next>=0){e.preventDefault();setTab(TABS[next][0]);tabRefs.current[next]?.focus();}
+              }}
               aria-selected={tab === key}
               className={tab === key ? "on" : ""}
               onClick={() => setTab(key)}
@@ -95,12 +109,14 @@ export function EvidenceView() {
         </nav>
         <p className="tab-help">{HELP[tab]}</p>
 
+        <section role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} tabIndex={0}>
         {tab === "check" && (
           <>
             <CheckList
               records={records}
               scenario={scenario}
               workers={workers}
+              firstPublicationAt={demo.payload?.first_publication_at}
             />
             {scenario === "work" ? (
               <WorkBoard records={records} />
@@ -114,6 +130,7 @@ export function EvidenceView() {
         )}
         {tab === "dlq" && <DeadLetterBox records={records} />}
         {tab === "log" && <EventFeed records={records} scenario={scenario} />}
+        </section>
       </main>
       <SiteFoot />
     </>

@@ -13,9 +13,9 @@ const APP_NAME: Record<string, string> = {
   finance: "Finance (học phí)",
   notification: "Notification (thông báo)",
   analytics: "Analytics (thống kê)",
-  game: "Game (thêm sau)",
+  audit: "Nhật ký đăng ký mới (thêm sau)",
 };
-const APP_ORDER = ["finance", "notification", "analytics", "game"];
+const APP_ORDER = ["finance", "notification", "analytics", "audit"];
 
 type Mark = "done" | "wait" | "warn" | "skip";
 const MARK: Record<Mark, string> = { done: "✓", wait: "…", warn: "!", skip: "–" };
@@ -147,8 +147,7 @@ export function Narration({
         mark: "warn",
         text: (
           <>
-            RabbitMQ không trả lời: <b>{all.length - nPub}</b> thông điệp còn trong outbox của Academic, sẽ được gửi khi RabbitMQ chạy
-            lại.
+            Đang chờ publish: <b>{all.length - nPub}</b> thông điệp còn trong outbox của Academic, relay sẽ tiếp tục thử gửi.
           </>
         ),
       });
@@ -252,7 +251,7 @@ export function Narration({
             text: (
               <>
                 Thông điệp {again.map((x) => no(x.id)).join(", ")} được <b>giao lại</b>
-                {first ? `: ${first} dừng khi chưa ack` : ""}, RabbitMQ chuyển cho {last ?? "worker khác"}.
+                {first ? `: ${first} chưa có xác nhận xử lý thành công` : ""}, RabbitMQ chuyển cho {last ?? "worker khác"}.
               </>
             ),
           });
@@ -275,7 +274,7 @@ export function Narration({
           out.push({ mark: "warn", text: <>{twice} sự kiện bị xử lý hai lần, hóa đơn bị lập trùng.</> });
         }
         if (done === valid.length && twice === 0) {
-          ending = `Kết quả: ${valid.length}/${valid.length} sự kiện đã xử lý, không sự kiện nào bị xử lý hai lần.`;
+          ending = `Kết quả: ${valid.length}/${valid.length} sự kiện đã xử lý, nhật ký không có xử lý thành công lặp; xem kết quả CSDL để xác minh hóa đơn.`;
         }
       }
     } else if (valid.length > 0) {
@@ -283,7 +282,7 @@ export function Narration({
       const rank = (s: string) => (APP_ORDER.includes(s) ? APP_ORDER.indexOf(s) : APP_ORDER.length);
       const subs = subscribers(records).sort((a, b) => rank(a.service) - rank(b.service) || a.service.localeCompare(b.service));
       const rows: NonNullable<Step["sub"]> = [];
-      let allDone = true;
+      let allDone = subs.length >= 3;
       const skippedByBinding: string[] = [];
       for (const s of subs) {
         const at = subscriptionAt(s, valid[0].ts);
@@ -327,7 +326,7 @@ export function Narration({
       });
       if (allDone) {
         ending =
-          "Kết quả: các hệ thống đã xử lý đủ bản sao theo binding" +
+          "Kết quả: các hệ thống nhật ký ghi nhận đủ bản sao theo binding" +
           (skippedByBinding.length > 0
             ? `; ${skippedByBinding.join(", ")} không nhận vì không đăng ký ${dropped ? "student.dropped" : "loại sự kiện này"}.`
             : ".");

@@ -27,14 +27,16 @@ export function CheckList({
   records,
   scenario,
   workers,
+  firstPublicationAt,
 }: {
   records: EvRecord[];
   scenario: Scenario;
   workers: number;
+  firstPublicationAt?: string;
 }) {
   const info = runInfo(records, scenario);
   const checks: Check[] =
-    scenario === "work" ? workChecks(records, workers) : pubsubChecks(records);
+    scenario === "work" ? workChecks(records, workers) : pubsubChecks(records,firstPublicationAt);
   const page = scenario === "work" ? "/message-queue" : "/pub-sub";
   const pageName = scenario === "work" ? "Message Queue" : "Publish/Subscribe";
 
@@ -77,8 +79,7 @@ export function CheckList({
         ))}
       </ol>
       <p className="check-foot">
-        Mã T1, T2… là số thứ tự bài kiểm thử trong báo cáo (mục 5.2). Trang tính
-        kết luận từ nhật ký theo cùng quy tắc với công cụ kiểm thử tự động{" "}
+        Mã T1, T2… là số thứ tự bài kiểm thử trong báo cáo (mục 5.2). Các dòng trên đối chiếu nhật ký của lần thử đang chọn. CSDL hóa đơn được xác minh riêng ở khung kết quả; công cụ kiểm thử đầy đủ là{" "}
         <code>cmd/verify</code> của nhóm.
       </p>
     </div>

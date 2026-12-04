@@ -16,7 +16,7 @@ import {
 import { SiteFoot, SiteHeader } from "@/components/SiteHeader";
 
 // Các hệ thống trong mô phỏng: tên dễ hiểu, tên trong code, việc làm khi nhận tin.
-// Game không phải hệ thống có thật: câu đầu nói ngay nó có để làm gì (hai yêu cầu của đề), rồi mới tới bản đồ.
+// Nhật ký đăng ký mới không phải hệ thống có thật: câu đầu nói ngay nó có để làm gì (hai yêu cầu của đề), rồi mới tới nhật ký đăng ký mới.
 const SYSTEMS: {
   name: string;
   code: string;
@@ -45,14 +45,11 @@ const SYSTEMS: {
     job: "Nhận mọi loại tin để đếm số sinh viên mỗi học phần và tổng học phí.",
   },
   {
-    name: "Game",
-    code: "hệ thống nhóm thêm sau",
-    job: "Không phải phần mềm có thật của trường. Nhóm thêm vào sau, chỉ để kiểm tra hai yêu cầu của đề:",
-    points: [
-      "Thêm một bên nhận mới mà không phải sửa Phòng đào tạo.",
-      "Mỗi bên chỉ nhận loại tin mình đăng ký: Game chỉ nhận tin “đăng ký”, nên khi bấm Hủy thì Game không nhận.",
-    ],
-    after: "Để dễ nhìn, mỗi tin Game nhận được hiện thành một nhân vật trên bản đồ trường.",
+    name: "Nhật ký đăng ký mới",
+    code: "Enrollment Audit · thêm sau",
+    job: "Ứng dụng được bổ sung sau để ghi nhận các lượt đăng ký mới mà không sửa Academic.",
+    points: ["Tự tạo queue audit.events và đăng ký student.enrolled.", "Mỗi tin nhận được tạo một dòng nhật ký; tin hủy không thuộc phạm vi này."],
+    after: "Đây là nhật ký lượt đăng ký mới, không phải danh sách sinh viên đang học.",
   },
 ];
 
@@ -127,7 +124,7 @@ export function Home() {
               <FigDirect />
               <figcaption>
                 <b>Phòng đào tạo gọi thẳng từng hệ thống.</b> Chỉ cần một hệ
-                thống đang tắt là việc đăng ký bị lỗi; mỗi lần thêm hệ thống mới
+                thống đang tắt có thể khiến luồng đăng ký phải chờ hoặc báo lỗi; mỗi lần thêm hệ thống mới
                 lại phải sửa phần mềm của phòng đào tạo.
               </figcaption>
             </figure>
@@ -163,7 +160,7 @@ export function Home() {
               <figcaption>
                 <b>(ii) Publish/Subscribe – gửi bản sao.</b> RabbitMQ sao tin
                 cho mọi hệ thống đã đăng ký nhận. Mỗi hệ thống chỉ nhận loại tin
-                mình đăng ký: Game nhận tin “đăng ký” nhưng không nhận tin
+                mình đăng ký: Nhật ký đăng ký mới nhận tin “đăng ký” nhưng không nhận tin
                 “hủy”.
                 <Link href="/pub-sub" className="fig-link">
                   Thử cách (ii) →
@@ -189,7 +186,7 @@ export function Home() {
               <Link href="/pub-sub">Publish/Subscribe</Link>
               <span>
                 Một lượt đăng ký tới bốn hệ thống: hóa đơn, thư báo, thống kê,
-                bản đồ. Thử cả nút “Hủy”.
+                nhật ký đăng ký mới. Thử cả nút “Hủy”.
               </span>
             </li>
             <li>

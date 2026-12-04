@@ -27,18 +27,18 @@ const curve = (a: Pt, b: Pt) => {
 };
 
 const DEFAULT_WORKERS = ["W1", "W2", "W3"];
-const DEFAULT_SUBS = ["finance", "notification", "analytics", "game"];
+const DEFAULT_SUBS = ["finance", "notification", "analytics"];
 export const SUB_LABEL: Record<string, string> = {
   finance: "Finance",
   notification: "Notification",
   analytics: "Analytics",
-  game: "Game",
+  audit: "Enrollment Audit",
 };
 const SUB_ROLE: Record<string, string> = {
   finance: "hóa đơn học phí",
   notification: "hộp thư sinh viên",
   analytics: "thống kê",
-  game: "hệ thống thêm sau",
+  audit: "hệ thống ghi đăng ký mới",
 };
 
 type PacketKind = "enrolled" | "dropped" | "again" | "reject";
@@ -165,7 +165,7 @@ export function FlowDiagram({
   const names = useMemo(() => {
     const seen = new Set(scenario === "work" ? DEFAULT_WORKERS : DEFAULT_SUBS);
     for (const r of records) {
-      if (r.scenario !== scenario || r.service === "academic") continue;
+      if (r.scenario !== scenario || (r.service === "academic" || r.service === "game")) continue;
       if (scenario === "work" && r.service === "finance-worker") seen.add(r.instance);
       if (scenario === "pubsub") seen.add(r.service);
     }
@@ -207,18 +207,19 @@ export function FlowDiagram({
 
   // ---- Gói tin: chỉ cho bản ghi mới tới sau khi đã có lịch sử ----
   const [packets, setPackets] = useState<Packet[]>([]);
-  const seen = useRef<{ key: string; last?: EvRecord }>({ key: "" });
+  const recordKey=(r:EvRecord)=>`${r.ts}|${r.service}|${r.instance}|${r.event_id}|${r.status}`;
+  const seen = useRef<{ key: string; last?: string }>({ key: "" });
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => {
     const key = `${version}-${scenario}`;
     if (seen.current.key !== key) {
-      seen.current = { key, last: records[records.length - 1] };
+      seen.current = { key, last: records.length ? recordKey(records[records.length - 1]) : undefined };
       setPackets([]);
       return;
     }
-    const idx = seen.current.last ? records.lastIndexOf(seen.current.last) : -1;
+    const idx = seen.current.last ? records.findIndex(r=>recordKey(r)===seen.current.last) : -1;
     const fresh = records.slice(idx + 1).slice(-48);
-    seen.current.last = records[records.length - 1];
+    seen.current.last = records.length ? recordKey(records[records.length - 1]) : undefined;
     fresh.forEach((r, i) => {
       const p = pathFor(r, scenario, lay);
       if (!p) return;
@@ -310,7 +311,7 @@ export function FlowDiagram({
             const seq = holding ? seqOf(holding) : "";
             return (
               <NodeBox key={c.name} box={c.box} kind="consumer" title={`Worker ${c.name}`}
-                tag={lost ? "dừng giữa chừng" : busy ? "đang làm" : "bên nhận"} warn={lost || busy}
+                tag={lost ? "chưa ack" : busy ? "đang làm" : "bên nhận"} warn={lost || busy}
                 sub={lost ? `#${seq} đã chuyển cho ${takenBy}` : busy ? `đang làm #${seq}, chưa báo xong` : "lập hóa đơn học phí"}
                 state={lost ? "off" : busy ? "busy" : undefined}>
                 <tspan className="node-big">{stats.done.get(c.name) ?? 0}</tspan>
@@ -319,7 +320,7 @@ export function FlowDiagram({
               </NodeBox>
             );
           }
-          const queueName = `${c.name}.events`;
+          const queueName = [...records].reverse().find(r=>r.service===c.name&&r.status==="subscribed")?.queue ?? `${c.name}.events`;
           const q = queues.get(queueName);
           const off = q ? q.consumers === 0 : false;
           return (
@@ -338,7 +339,7 @@ export function FlowDiagram({
         {/* ---- Dead-letter ---- */}
         <NodeBox box={lay.dlq} kind="dlq" title="academic.dead-letter" compact>
           <tspan className="node-dim">hộp lỗi · đang giữ: </tspan>
-          <tspan className="node-strong">{dlq?.messages_ready ?? 0}</tspan>
+          <tspan className="node-strong">{dlq?.messages_ready ?? "–"}</tspan>
         </NodeBox>
 
         {/* ---- Gói tin đang chạy ---- */}
@@ -480,9 +481,9 @@ function QueueBox({
       ))}
       <text x={14} y={box.h - (big ? 16 : 13)} className="node-line">
         <tspan className="node-dim">chờ </tspan>
-        <tspan className="node-strong">{ready}</tspan>
+        <tspan className="node-strong">{q ? ready : "–"}</tspan>
         <tspan className="node-dim"> · đang xử lý </tspan>
-        <tspan className="node-strong">{unacked}</tspan>
+        <tspan className="node-strong">{q ? unacked : "–"}</tspan>
         <tspan className="node-dim"> · kết nối </tspan>
         <tspan className={q && q.consumers === 0 ? "node-warn" : "node-strong"}>{q?.consumers ?? "–"}</tspan>
       </text>

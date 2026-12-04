@@ -1,3 +1,5 @@
+"use client";
+import {useState} from "react";
 import { clock, type Scenario } from "@/lib/derive";
 import { TYPE_LABEL } from "@/lib/topic";
 import type { EvRecord, Status } from "@/lib/types";
@@ -23,12 +25,14 @@ export function EventFeed({
   records: EvRecord[];
   scenario: Scenario;
 }) {
+  const [query,setQuery]=useState("");
+  const [status,setStatus]=useState("");
   const recent = records
-    .filter((r) => r.scenario === scenario)
+    .filter((r) => r.scenario === scenario && (!status||r.status===status) && `${r.event_id} ${r.service} ${r.instance} ${r.note??""}`.toLowerCase().includes(query.toLowerCase()))
     .slice(-80)
     .reverse();
   return (
-    <div className="ev">
+    <div className="ev"><div className="log-filters"><label>Tìm event ID hoặc tiến trình<input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Ví dụ: W1, audit, mã sự kiện" /></label><label>Trạng thái<select value={status} onChange={e=>setStatus(e.target.value)}><option value="">Tất cả trạng thái</option>{Object.entries(STATUS_TEXT).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label></div>
       {recent.length === 0 ? (
         <p className="empty">Chưa có bản ghi nào.</p>
       ) : (

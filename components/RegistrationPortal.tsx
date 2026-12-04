@@ -5,6 +5,7 @@
 // Hai bước đánh số (chọn sinh viên → bấm Đăng ký) nằm ngay tại chỗ thao tác, không cần đoạn hướng dẫn riêng.
 
 import { useEffect, useState } from "react";
+import type { AcceptedRun } from "@/lib/types";
 import { type Catalog, money } from "@/lib/catalog";
 import type { Scenario } from "@/lib/derive";
 
@@ -24,7 +25,7 @@ export function RegistrationPortal({
   scenario: Scenario;
   catalog: Catalog | null;
   /** Gọi khi người xem bấm gửi lần nào đó (để ẩn dòng gợi ý trên sơ đồ). */
-  onSent?: () => void;
+  onSent?: (result: AcceptedRun) => void;
 }) {
   const [student, setStudent] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
@@ -38,12 +39,12 @@ export function RegistrationPortal({
   async function send(key: string, body: Record<string, unknown>) {
     setBusy(key);
     setMsg(null);
-    onSent?.();
     try {
       const res = await fetch(`${api}/api/send`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mode: scenario, ...body }),
+        signal: AbortSignal.timeout(15000),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -52,10 +53,11 @@ export function RegistrationPortal({
         const ids = (data as SendResult).event_ids;
         const label =
           ids.length === 1 ? `1 tin (mã ${ids[0]})` : `${ids.length} tin (mã ${ids[0]} … ${ids[ids.length - 1]})`;
-        setMsg({ ok: true, text: `Đã gửi ${label}.` });
+        setMsg({ ok: true, text: `Academic đã tiếp nhận ${label} vào outbox. Theo dõi xác nhận RabbitMQ và kết quả bên nhận ở bên phải.` });
+        onSent?.({...data,event_type:body.type==="dropped"?"student.dropped":"student.enrolled",created_at:Date.now()} as AcceptedRun);
       }
     } catch (e) {
-      setMsg({ ok: false, text: `Không gọi được máy chủ: ${String(e)}` });
+      setMsg({ ok: false, text: "Chưa xác nhận được kết quả gửi. Kiểm tra danh sách lần thử trước khi gửi lại; yêu cầu có thể đã được Academic tiếp nhận." });
     } finally {
       setBusy(null);
     }
@@ -136,7 +138,7 @@ export function RegistrationPortal({
             </ul>
           </div>
 
-          <div className="portal-more">
+          <details className="portal-more"><summary>Gửi lô và thử ngoại lệ</summary>
             <p className="more-label">Hoặc gửi nhiều tin một lúc</p>
             <div className="row-actions">
               <button
@@ -158,7 +160,7 @@ export function RegistrationPortal({
                 {busy === "bad" ? "…" : "Gửi tin lỗi"}
               </button>
             </div>
-          </div>
+          </details>
 
           {msg && (
             <p className={msg.ok ? "toast ok" : "toast bad"} role="status">

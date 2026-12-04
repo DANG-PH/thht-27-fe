@@ -24,6 +24,7 @@ export interface Catalog {
 }
 
 export function useCatalog(api: string) {
+  const [error,setError] = useState(false);
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   useEffect(() => {
     let stop = false;
@@ -33,8 +34,10 @@ export function useCatalog(api: string) {
         const res = await fetch(`${api}/api/catalog`, { cache: "no-store" });
         if (!res.ok) throw new Error(String(res.status));
         const data = (await res.json()) as Catalog;
-        if (!stop) setCatalog(data);
+        if (!stop) {setCatalog(data);setError(false);}
+
       } catch {
+        if (!stop) setError(true);
         if (!stop) timer = setTimeout(load, 3000); // Academic chưa chạy → thử lại
       }
     };
@@ -44,7 +47,7 @@ export function useCatalog(api: string) {
       if (timer) clearTimeout(timer);
     };
   }, [api]);
-  return catalog;
+  return {catalog,error};
 }
 
 const vnd = new Intl.NumberFormat("vi-VN");

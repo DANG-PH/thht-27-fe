@@ -1,7 +1,7 @@
 # thht-27-fe – Giao diện demo Chủ đề 07 (Message Queue & Pub/Sub)
 
 Trang web trình diễn trực quan cho bài tập lớn **Nhập môn Tích hợp hệ thống – Chủ đề 07**: Academic phát sự kiện
-`student.enrolled` / `student.dropped` qua RabbitMQ tới Finance, Notification, Analytics, Game.
+`student.enrolled` / `student.dropped` qua RabbitMQ tới Finance, Notification, Analytics, Enrollment Audit.
 
 - Bản chạy trên VPS: <https://thht27.dangpham.id.vn>
 - Backend (Go, RabbitMQ), báo cáo, kiểm thử: <https://github.com/DANG-PH/thht-27> – repo riêng, **không** chứa mã giao diện
@@ -74,7 +74,7 @@ app/api/*/route.ts             chỉ dùng khi chạy cùng máy với Dashboard
 components/FlowDiagram.tsx     sơ đồ luồng – mỗi dòng nhật ký mới là một gói tin chạy trên sơ đồ
 components/RegistrationPortal  khung Phòng đào tạo (Academic): chọn sinh viên, Đăng ký, Hủy, 6/12 lượt, tin lỗi
 components/apps.tsx            Finance (hóa đơn), Notification (hộp thư), Analytics (thống kê)
-components/CampusMap.tsx       Game (bản đồ trường)
+components/EnrollmentAudit.tsx Nhật ký đăng ký mới (subscriber thêm sau)
 components/EvidenceView.tsx    trang Bằng chứng: chọn cách chuyển tin, bốn tab bên dưới
 components/CheckList.tsx       tab Kiểm tra yêu cầu – mỗi yêu cầu của đề một dòng (lib/checks.ts), kèm WorkBoard / PubSubBoard
 components/Topology.tsx        tab Cấu hình RabbitMQ – queue, bên đọc, binding đọc từ broker
@@ -87,3 +87,16 @@ lib/derive.ts, lib/topic.ts    tính toán từ nhật ký – cùng quy tắc v
 ## Lịch sử
 
 Repo này ban đầu là thư mục `web/` của `thht-27`, được tách ra (giữ nguyên lịch sử commit) để backend và giao diện là hai repo riêng: người làm FE sở hữu và deploy giao diện độc lập.
+
+## Lần thử và nguồn bằng chứng
+
+- Chọn/giữ `run_id` bằng sessionStorage và URL; gửi thành công tự chọn lần vừa tiếp nhận. Không tự nhảy sang lần gửi của người xem khác.
+- `/api/runs` lấy manifest từ outbox, số hóa đơn thật (work) và nhật ký của lần thử. SSE bổ sung cập nhật tức thời; thiếu API đối chiếu thì không báo ĐẠT cuối cùng.
+- HTTP 202 = đã tiếp nhận vào outbox. Publisher confirm và consumer ack là hai mốc riêng.
+- Số liệu queue là toàn hệ thống hiện tại. Khi tạm dừng hiển thị, backend vẫn chạy; tiếp tục sẽ lấy dữ liệu mới nhất.
+- Có xuất JSON, xem từng event ID, lọc log và thao tác tab bằng bàn phím. Sơ đồ màn hình hẹp cuộn trong vùng riêng, không thu chữ quá nhỏ.
+- Enrollment Audit chỉ ghi đăng ký mới; không thay thế hệ thống quản lý trạng thái học phần. Dữ liệu nghiệp vụ Pub/Sub là biểu diễn từ log, được ghi nhãn nguồn.
+
+Kiểm tra: `npm test && npm run typecheck && npm run build`. Regression suite bao phủ thiếu subscriber, tập rỗng, xử lý lặp, chặn trùng, nhận sai binding, subscriber tham gia muộn, sự kiện còn trong outbox và lô mới publish một phần.
+
+Cơ sở thiết kế: [RabbitMQ confirms](https://www.rabbitmq.com/docs/confirms), [NN/g usability heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/), [progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/), [W3C Tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/), [pause/stop/hide](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html).

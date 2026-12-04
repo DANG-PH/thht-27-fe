@@ -6,9 +6,9 @@ export const API = process.env.NEXT_PUBLIC_API_URL ?? "";
 export const REPO = "https://github.com/DANG-PH/thht-27";
 
 export const CONN_TEXT = {
-  connecting: "đang kết nối máy chủ",
-  open: "đã kết nối máy chủ",
-  error: "mất kết nối máy chủ, đang thử lại",
+  connecting: "đang kết nối Dashboard",
+  open: "đã kết nối Dashboard",
+  error: "mất kết nối Dashboard, đang thử lại",
 } as const;
 
 export interface Fault {
@@ -34,7 +34,7 @@ export const SCENARIOS: Record<
     path: "/message-queue",
     kicker: "Cách (i) · chia việc",
     name: "Message Queue",
-    lead: "Phòng đào tạo gửi tin vào một hàng đợi chung tên finance.work. Ba worker của phòng tài chính cùng lấy tin từ hàng đợi này; mỗi tin chỉ một worker lấy và lập hóa đơn.",
+    lead: "Phòng đào tạo gửi tin vào một hàng đợi chung tên finance.work. Ba worker của phòng tài chính cùng lấy tin từ hàng đợi này; mỗi lần giao chỉ một worker nhận. Khi xử lý thành công, mỗi sự kiện tạo một hóa đơn; giao lại được chống trùng.",
     resultsTitle: "Hóa đơn phòng tài chính đã lập",
     resultsLead: "Mỗi lượt đăng ký thành một hóa đơn. Cột Worker cho biết worker nào đã lấy tin đó.",
     faults: [
@@ -66,9 +66,9 @@ export const SCENARIOS: Record<
     path: "/pub-sub",
     kicker: "Cách (ii) · gửi bản sao",
     name: "Publish/Subscribe",
-    lead: "Phòng đào tạo gửi tin lên RabbitMQ một lần. RabbitMQ chép tin vào hàng đợi riêng của từng hệ thống đã đăng ký nhận loại tin đó. Game chỉ đăng ký tin “đăng ký” nên không nhận tin “hủy”.",
+    lead: "Phòng đào tạo gửi tin lên RabbitMQ một lần. RabbitMQ chép tin vào hàng đợi riêng của từng hệ thống đã đăng ký nhận loại tin đó. Nhật ký đăng ký mới chỉ đăng ký tin “đăng ký” nên không nhận tin “hủy”.",
     resultsTitle: "Mỗi hệ thống làm gì với tin nhận được",
-    resultsLead: "Bốn hệ thống nhận cùng một tin và mỗi bên tự xử lý theo việc của mình.",
+    resultsLead: "Finance, Notification và Analytics nhận bản sao theo đăng ký. Nhật ký đăng ký mới xuất hiện sau khi subscriber mới tham gia.",
     faults: [
       {
         title: "Một hệ thống tạm tắt",
@@ -78,7 +78,7 @@ export const SCENARIOS: Record<
       },
       {
         title: "Mỗi hệ thống chỉ nhận loại tin đã đăng ký",
-        how: "Bấm “Hủy” ở một học phần: tin hủy (hình ○) tới Finance, Notification, Analytics nhưng không tới Game. Trang Bằng chứng → Cấu hình RabbitMQ cho thấy đăng ký của từng hàng đợi.",
+        how: "Bấm “Hủy” ở một học phần: tin hủy (hình ○) tới Finance, Notification, Analytics nhưng không tới Nhật ký đăng ký mới. Trang Bằng chứng → Cấu hình RabbitMQ cho thấy đăng ký của từng hàng đợi.",
       },
       {
         title: "Tin sai định dạng",

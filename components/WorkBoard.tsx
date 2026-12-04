@@ -68,8 +68,8 @@ export function WorkBoard({ records }: { records: EvRecord[] }) {
         <h4>Chi tiết: tin nào do worker nào xử lý</h4>
         <p className="hint">
           Mỗi hàng là một worker, mỗi ô là một tin của lần gửi gần nhất (số cuối
-          trong mã tin). Một tin chỉ được <b>xong</b> ở một hàng; worker chết
-          trước khi ack thì ô bị gạch, tin đó hiện lại ở hàng khác với dấu ↻. Rê
+          trong mã tin). Một tin chỉ được <b>xong</b> ở một hàng; lần nhận trước
+          chưa ack thì ô bị gạch, tin đó hiện lại ở hàng khác với dấu ↻. Rê
           chuột lên ô để xem sinh viên, học phần.
         </p>
       </header>
@@ -104,7 +104,7 @@ export function WorkBoard({ records }: { records: EvRecord[] }) {
         <span className="lc-label">Cách đọc ô:</span>
         <span className="chip done">xong</span>
         <span className="chip working">đang xử lý</span>
-        <span className="chip moved">chết trước khi ack</span>
+        <span className="chip moved">lần nhận trước chưa ack</span>
         <span className="chip dup">≡ trùng, bị chặn</span>
         <span className="chip rejected">sai hợp đồng → DLQ</span>
       </div>
