@@ -5,18 +5,7 @@ import { type Catalog, courseOf, feeOf, initials, money, studentName } from "@/l
 import { clock, type Scenario } from "@/lib/derive";
 import type { EvRecord, QueueInfo } from "@/lib/types";
 import { Panel } from "./Panel";
-
-/** Bản ghi "processed" của một ứng dụng, mỗi sự kiện một lần, CŨ nhất trước. */
-function processedBy(records: EvRecord[], scenario: Scenario, match: (r: EvRecord) => boolean): EvRecord[] {
-  const seen = new Set<string>();
-  const out: EvRecord[] = [];
-  for (const r of records) {
-    if (r.scenario !== scenario || r.status !== "processed" || !match(r) || seen.has(r.event_id)) continue;
-    seen.add(r.event_id);
-    out.push(r);
-  }
-  return out;
-}
+import { processedBy, enrollmentChanges } from "@/lib/activity";
 
 const isDrop = (r: EvRecord) => r.event_type === "student.dropped";
 
@@ -83,6 +72,7 @@ function invoices(records: EvRecord[], scenario: Scenario): InvoiceRow[] {
 }
 
 export function FinanceApp({ records, scenario, catalog }: { records: EvRecord[]; scenario: Scenario; catalog: Catalog | null }) {
+  if (scenario === "pubsub") return <FinanceActivity records={records} catalog={catalog} />;
   const rows = invoices(records, scenario);
   const active = rows.filter((x) => !x.cancelled);
   const total = active.reduce((s, x) => s + feeOf(catalog, x.r.course_id), 0);
@@ -187,6 +177,36 @@ export function FinanceApp({ records, scenario, catalog }: { records: EvRecord[]
   );
 }
 
+/** Pub/Sub handlers log activity; they do not persist an invoice ledger. */
+function FinanceActivity({ records, catalog }: { records: EvRecord[]; catalog: Catalog | null }) {
+  const rows = processedBy(records, "pubsub", (r) => r.service === "finance").reverse();
+  const { enrolled, dropped } = enrollmentChanges(rows);
+  return (
+    <Panel title="Phòng tài chính" role="Finance" meta={<span>nhận <code>student.*</code></span>} flush>
+      <div className="pad">
+        <div className="summary">
+          <span>Ghi nhận đăng ký <b>{enrolled}</b></span>
+          <span>Ghi nhận hủy <b>{dropped}</b></span>
+        </div>
+        <p className="hint">Hoạt động của lần thử đang chọn từ log Finance; số tiền là học phí tham chiếu, không phải sổ hóa đơn hay giao dịch hoàn tiền.</p>
+      </div>
+      {rows.length === 0 ? <p className="empty">Chưa có sự kiện được Finance xử lý trong lần thử này.</p> : (
+        <div className="table-wrap"><table>
+          <thead><tr><th>Sự kiện</th><th>Sinh viên · học phần</th><th className="right">Học phí tham chiếu</th><th>Ghi nhận</th></tr></thead>
+          <tbody>{rows.slice(0, 8).map((r) => (
+            <tr key={r.event_id}>
+              <td className="mono">{r.event_id}</td>
+              <td>{studentName(catalog, r.student_id)} · {r.course_id}</td>
+              <td className="right num">{money(feeOf(catalog, r.course_id))}</td>
+              <td><span className={isDrop(r) ? "state drop" : "state"}>{isDrop(r) ? "Hủy nghĩa vụ học phí" : "Đăng ký học phí"}</span></td>
+            </tr>
+          ))}</tbody>
+        </table></div>
+      )}
+    </Panel>
+  );
+}
+
 export function NotificationApp({
   records,
   catalog,
@@ -235,7 +255,7 @@ export function NotificationApp({
                   </div>
                   <p>
                     {drop
-                      ? `Đã hủy ${course?.name ?? r.course_id}; hoàn ${money(feeOf(catalog, r.course_id))}.`
+                      ? `Ghi nhận hủy ${course?.name ?? r.course_id}; học phí tham chiếu ${money(feeOf(catalog, r.course_id))}.`
                       : `Đăng ký ${course?.name ?? r.course_id} thành công, học phí ${money(feeOf(catalog, r.course_id))}.`}
                   </p>
                 </div>
@@ -250,23 +270,9 @@ export function NotificationApp({
 
 export function AnalyticsApp({ records, catalog }: { records: EvRecord[]; catalog: Catalog | null }) {
   const rows = processedBy(records, "pubsub", (r) => r.service === "analytics");
-  const net = new Map<string, number>();
-  const drops = new Map<string, number>();
-  let enrolled = 0;
-  let dropped = 0;
-  let revenue = 0;
-  for (const r of rows) {
-    if (!r.course_id) continue;
-    const sign = isDrop(r) ? -1 : 1;
-    net.set(r.course_id, (net.get(r.course_id) ?? 0) + sign);
-    if (sign < 0) {
-      dropped++;
-      drops.set(r.course_id, (drops.get(r.course_id) ?? 0) + 1);
-    } else enrolled++;
-    revenue += sign * feeOf(catalog, r.course_id);
-  }
-  const courses = catalog?.courses.map((c) => c.id) ?? [...net.keys()].sort();
-  const max = Math.max(1, ...net.values());
+  const { enrolled, dropped, courses: changes } = enrollmentChanges(rows);
+  const courses = catalog?.courses.map((c) => c.id) ?? [...changes.keys()].sort();
+  const max = Math.max(1, ...[...changes.values()].map((x) => x.enrolled + x.dropped));
   return (
     <Panel
       title="Thống kê"
@@ -279,19 +285,19 @@ export function AnalyticsApp({ records, catalog }: { records: EvRecord[]; catalo
     >
       <div className="summary">
         <span>
-          Đang đăng ký <b>{enrolled - dropped}</b>
+          Lượt đăng ký <b>{enrolled}</b>
         </span>
         <span>
           Lượt hủy <b>{dropped}</b>
         </span>
         <span>
-          Học phí <b>{money(revenue)}</b>
+          Biến động đăng ký <b>{enrolled - dropped > 0 ? "+" : ""}{enrolled - dropped}</b>
         </span>
       </div>
       <div className="bars">
         {courses.map((id) => {
-          const n = Math.max(0, net.get(id) ?? 0);
-          const d = drops.get(id) ?? 0;
+          const n = changes.get(id)?.enrolled ?? 0;
+          const d = changes.get(id)?.dropped ?? 0;
           return (
             <div key={id} className="bar-row">
               <span className="bar-label">
@@ -299,17 +305,16 @@ export function AnalyticsApp({ records, catalog }: { records: EvRecord[]; catalo
                 <span>{courseOf(catalog, id)?.name}</span>
               </span>
               <div className="bar">
-                <div className="bar-fill" style={{ width: `${(n / max) * 100}%` }} />
+                <div className="bar-fill" style={{ width: `${((n + d) / max) * 100}%` }} />
               </div>
               <span className="bar-value">
-                {n}
-                {d > 0 && <span className="bar-drop"> −{d}</span>}
+                +{n} / −{d}
               </span>
             </div>
           );
         })}
       </div>
-      <p className="hint">Đăng ký nhận mọi loại tin (#), kể cả loại tin thêm sau này.</p>
+      <p className="hint">Chỉ đếm hoạt động của lần thử đang chọn: +đăng ký / −hủy. Biến động có thể âm; đây không phải tổng sinh viên đang học. Analytics nhận mọi loại tin (#).</p>
     </Panel>
   );
 }

@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs"), os=require("node:os"), path=require("node:path"), ts=require("typescript");
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),"thht-evidence-test-"));
-for(const name of ["topic","derive","checks"]) fs.writeFileSync(path.join(dir,`${name}.js`),ts.transpileModule(fs.readFileSync(path.join(__dirname,"../lib",`${name}.ts`),"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText);
+for(const name of ["topic","derive","checks","activity"]) fs.writeFileSync(path.join(dir,`${name}.js`),ts.transpileModule(fs.readFileSync(path.join(__dirname,"../lib",`${name}.ts`),"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText);
 const {pubsubChecks,workChecks}=require(path.join(dir,"checks.js"));
 const {allTrails}=require(path.join(dir,"derive.js"));
 process.on("exit",()=>fs.rmSync(dir,{recursive:true,force:true}));
@@ -47,4 +47,18 @@ test("new subscriber proof needs publication before queue creation",()=>{
  const records=[...complete,extra,done("audit")];
  assert.equal(pubsubChecks(records).find(c=>c.code==="T6").verdict,"untried");
  assert.equal(pubsubChecks(records,"2026-12-03T00:00:00Z").find(c=>c.code==="T6").verdict,"pass");
+});
+
+const {processedBy,enrollmentChanges}=require(path.join(dir,"activity.js"));
+test("a cancellation-only run remains visible without inventing a prior invoice",()=>{
+ const drop=done("finance",{event_type:"student.dropped",course_id:"TH301"});
+ const rows=processedBy([drop,{...drop,status:"duplicate"},drop,done("notification")],"pubsub",r=>r.service==="finance");
+ assert.equal(rows.length,1);
+ const changes=enrollmentChanges(rows);
+ assert.equal(changes.enrolled,0); assert.equal(changes.dropped,1);
+ assert.deepEqual(changes.courses.get("TH301"),{enrolled:0,dropped:1});
+});
+test("activity counts distinguish enrollment and cancellation and ignore unrelated events",()=>{
+ const changes=enrollmentChanges([done("analytics",{course_id:"TH301"}),done("analytics",{event_type:"student.dropped",course_id:"TH301"}),done("analytics",{event_type:"payment.completed",course_id:"TH301"})]);
+ assert.equal(changes.enrolled,1); assert.equal(changes.dropped,1);
 });

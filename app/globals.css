@@ -862,7 +862,7 @@ tfoot td {
 
 .bar-row {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr) 52px;
+  grid-template-columns: 120px minmax(0, 1fr) max-content;
   gap: 12px;
   align-items: center;
   font-size: 14px;
@@ -893,6 +893,7 @@ tfoot td {
 }
 
 .bar-value {
+  white-space: nowrap;
   text-align: right;
   font-family: var(--serif);
   font-size: 18px;

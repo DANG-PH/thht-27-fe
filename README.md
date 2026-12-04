@@ -95,8 +95,8 @@ Repo này ban đầu là thư mục `web/` của `thht-27`, được tách ra (g
 - HTTP 202 = đã tiếp nhận vào outbox. Publisher confirm và consumer ack là hai mốc riêng.
 - Số liệu queue là toàn hệ thống hiện tại. Khi tạm dừng hiển thị, backend vẫn chạy; tiếp tục sẽ lấy dữ liệu mới nhất.
 - Có xuất JSON, xem từng event ID, lọc log và thao tác tab bằng bàn phím. Sơ đồ màn hình hẹp cuộn trong vùng riêng, không thu chữ quá nhỏ.
-- Enrollment Audit chỉ ghi đăng ký mới; không thay thế hệ thống quản lý trạng thái học phần. Dữ liệu nghiệp vụ Pub/Sub là biểu diễn từ log, được ghi nhãn nguồn.
+- Enrollment Audit chỉ ghi đăng ký mới; không thay thế hệ thống quản lý trạng thái học phần. Finance Pub/Sub ghi từng hoạt động đăng ký/hủy từ log, không dựng sổ hóa đơn từ một lần thử. Analytics ghi lượt đăng ký, lượt hủy và biến động trong lần thử; số âm là giảm đăng ký, không phải tổng sinh viên đang học.
 
-Kiểm tra: `npm test && npm run typecheck && npm run build`. Regression suite bao phủ thiếu subscriber, tập rỗng, xử lý lặp, chặn trùng, nhận sai binding, subscriber tham gia muộn, sự kiện còn trong outbox và lô mới publish một phần.
+Kiểm tra: `npm test && npm run typecheck && npm run build`. Regression suite bao phủ thiếu subscriber, tập rỗng, xử lý lặp, chặn trùng, nhận sai binding, subscriber tham gia muộn, sự kiện còn trong outbox và lô mới publish một phần và hoạt động của lần thử chỉ có sự kiện hủy (13 ca).
 
 Cơ sở thiết kế: [RabbitMQ confirms](https://www.rabbitmq.com/docs/confirms), [NN/g usability heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/), [progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/), [W3C Tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/), [pause/stop/hide](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html).
