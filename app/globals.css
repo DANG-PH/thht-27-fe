@@ -2829,3 +2829,10 @@ html.motion-off .compare figure:hover,html.motion-off .sys:hover,html.motion-off
 
 .mh-nav .motion-control { border-radius:5px;padding:5px 8px; }
 .mh-nav .motion-control[aria-pressed="true"] { background:#e2f4ef;color:#0f766e; }
+@media (max-width:760px) {
+  .mh-nav { display:grid;grid-template-columns:max-content max-content;gap:4px 14px;align-items:center; }
+  .mh-nav .live { grid-column:1 / -1;grid-row:1;font-size:12px; }
+  .mh-nav .motion-control { grid-column:1;grid-row:2; }
+  .mh-nav button:not(.motion-control) { grid-column:2;grid-row:2; }
+  .home .mh-nav button { grid-row:1; }
+}
