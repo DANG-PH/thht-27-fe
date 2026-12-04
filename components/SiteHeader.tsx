@@ -90,7 +90,7 @@ export function SiteHeader({ conn }: { conn?: ConnState }) {
 export function SiteFoot() {
   return (
     <footer className="foot">
-      <span>Sinh viên và học phần là dữ liệu mẫu, không cần đăng nhập.</span>
+      <span>Tên sinh viên là ba thành viên nhóm; mã SV, đăng ký và học phí dùng cho demo.</span>
       <span>
         Các phần mềm chạy thật trên máy chủ và gửi tin cho nhau qua RabbitMQ; trang này chỉ hiển thị lại
         nhật ký của chúng.

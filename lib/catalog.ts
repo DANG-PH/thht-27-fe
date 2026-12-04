@@ -71,7 +71,7 @@ export function courseOf(catalog: Catalog | null, id?: string): Course | undefin
   return catalog?.courses.find((c) => c.id === id);
 }
 
-/** "Nguyễn Văn An" → "AN" (2 chữ cái cuối tên, dùng làm ảnh đại diện). */
+/** "Phạm Hải Đăng" → "HĐ" (2 chữ cái cuối tên, dùng làm ảnh đại diện). */
 export function initials(name: string): string {
   const parts = name.trim().split(/\s+/);
   const last = parts[parts.length - 1] ?? "";

@@ -32,7 +32,7 @@ const SYSTEMS: {
   {
     name: "Phòng tài chính",
     code: "Finance",
-    job: "Nhận tin để lập hóa đơn học phí; nhận tin hủy thì hủy hóa đơn.",
+    job: "Ở Message Queue: lập hóa đơn thật trong CSDL. Ở Pub/Sub: ghi nhận đăng ký hoặc hủy nghĩa vụ học phí qua nhật ký.",
   },
   {
     name: "Thông báo",
@@ -42,7 +42,7 @@ const SYSTEMS: {
   {
     name: "Thống kê",
     code: "Analytics",
-    job: "Nhận mọi loại tin để đếm số sinh viên mỗi học phần và tổng học phí.",
+    job: "Nhận mọi loại tin để thống kê lượt đăng ký, lượt hủy và biến động theo học phần trong lần thử.",
   },
   {
     name: "Nhật ký đăng ký mới",
@@ -72,9 +72,10 @@ export function Home() {
           </p>
           <p className="hero-note">
             Đây là trang mô phỏng để trình bày bài tập: dữ liệu sinh viên là dữ
-            liệu mẫu, không cần đăng nhập. Bấm thử là các phần mềm chạy thật
+            liệu học tập với tên ba thành viên nhóm, không cần đăng nhập. Bấm thử là các phần mềm chạy thật
             trên máy chủ và gửi tin cho nhau qua RabbitMQ.
           </p>
+          <p className="hero-team">Phạm Hải Đăng <span>·</span> Nguyễn Việt Hùng <span>·</span> Phạm Minh Đức</p>
           <div className="hero-actions">
             <Link href="/message-queue" className="btn btn-primary btn-lg">
               Thử demo
@@ -185,7 +186,7 @@ export function Home() {
             <li>
               <Link href="/pub-sub">Publish/Subscribe</Link>
               <span>
-                Một lượt đăng ký tới bốn hệ thống: hóa đơn, thư báo, thống kê,
+                Một lượt đăng ký tới bốn hệ thống: ghi nhận học phí, thư báo, thống kê,
                 nhật ký đăng ký mới. Thử cả nút “Hủy”.
               </span>
             </li>

@@ -76,6 +76,14 @@ export function RegistrationPortal({
         <p className="empty">Đang tải danh sách học phần…</p>
       ) : (
         <>
+          <div className="demo-start">
+            <div><b>Bắt đầu demo</b><p>{pubsub ? "Gửi 6 sự kiện để xem mỗi ứng dụng nhận bản sao." : "Gửi 12 sự kiện để thấy 3 worker chia việc."}</p></div>
+            <button type="button" className="btn btn-primary" disabled={busy !== null}
+              onClick={() => send("bulk", { n: bulk })}>
+              {busy === "bulk" ? "Đang gửi…" : `Gửi ${bulk} lượt`}
+            </button>
+            <p className="hint">Hoặc tự chọn một sinh viên và học phần bên dưới.</p>
+          </div>
           <div className="portal-step">
             <label className="step-label" htmlFor="portal-student">
               <span className="step-no">1</span>
@@ -138,18 +146,9 @@ export function RegistrationPortal({
             </ul>
           </div>
 
-          <details className="portal-more"><summary>Gửi lô và thử ngoại lệ</summary>
-            <p className="more-label">Hoặc gửi nhiều tin một lúc</p>
+          <details className="portal-more"><summary>Thử thông điệp lỗi</summary>
+            <p className="more-label">Tin thiếu trường bắt buộc sẽ bị từ chối và chuyển vào hộp lỗi.</p>
             <div className="row-actions">
-              <button
-                type="button"
-                className="btn"
-                disabled={busy !== null}
-                title={`${bulk} lượt đăng ký của các sinh viên kế tiếp trong dữ liệu mẫu`}
-                onClick={() => send("bulk", { n: bulk })}
-              >
-                {busy === "bulk" ? "Đang gửi…" : `Gửi ${bulk} lượt`}
-              </button>
               <button
                 type="button"
                 className="btn btn-danger"
