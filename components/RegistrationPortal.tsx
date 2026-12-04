@@ -52,8 +52,8 @@ export function RegistrationPortal({
       } else {
         const ids = (data as SendResult).event_ids;
         setMsg({ ok: true, text: body.bad_only
-          ? "Đã tiếp nhận 1 tin lỗi để kiểm tra. Xem kết quả từ chối ở bên phải và nội dung trong Hộp lỗi."
-          : `Đã tiếp nhận ${ids.length} tin. Theo dõi đường đi và kết quả xử lý ở bên phải.` });
+          ? "Đã tiếp nhận 1 tin lỗi để kiểm tra. Xem kết quả từ chối và lý do trong Hộp lỗi."
+          : `Đã tiếp nhận ${ids.length} tin. Theo dõi đường đi và kết quả xử lý ở khung minh họa.` });
         onSent?.({...data,event_type:body.type==="dropped"?"student.dropped":"student.enrolled",created_at:Date.now()} as AcceptedRun);
       }
     } catch (e) {
@@ -163,7 +163,7 @@ export function RegistrationPortal({
 
           {msg && (
             <p className={msg.ok ? "toast ok" : "toast bad"} role="status">
-              {msg.text}
+              {msg.text} <a href="#luong-thong-diep">Xem đường đi của tin ↓</a>
             </p>
           )}
         </>

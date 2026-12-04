@@ -2748,3 +2748,9 @@ body { background:#f7f9fc; }
  .hero-team { gap:4px 10px;font-size:13px; }
  .sc-head { padding:24px 0 16px; }
 }
+
+.sc-right > .run-toolbar { margin:0; }
+.flow-scroll-hint { display:none; }
+#luong-thong-diep { scroll-margin-top:16px; }
+.toast a { display:block;margin-top:6px;color:#1d4ed8;font-weight:600; }
+@media (max-width:1000px) { .flow-scroll-hint { display:block;margin:0 12px 8px;font-size:13px;color:var(--ink-3); } }

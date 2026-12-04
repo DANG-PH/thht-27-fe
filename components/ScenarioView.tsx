@@ -52,7 +52,6 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
           <p className="sc-lead">{s.lead}</p>
         </header>
         <StatusBanner conn={conn} queuesError={queuesError} />
-        <RunToolbar {...demo} togglePaused={demo.togglePaused} />
         {catalogError&&<p className="banner bad" role="status">Chưa tải được danh sách từ Academic. Đang tự thử lại; kiểm tra Academic nếu tình trạng kéo dài.</p>}
 
         <section className="sc-stage">
@@ -64,7 +63,7 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
           />
 
           <div className="sc-right">
-            <div className="flow-box">
+            <div className="flow-box" id="luong-thong-diep">
               <h2 className="flow-heading">Đường đi của thông điệp</h2>
               <div className="flow-stage">
                 {!sent && (
@@ -75,6 +74,7 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
                   </p>
                 )}
                 <p className="diagram-note">Bộ đếm trên sơ đồ cộng dồn từ nhật ký toàn hệ thống. Khung kết quả bên dưới chỉ tính lần gửi bạn chọn.</p>
+                <p className="flow-scroll-hint">Vuốt ngang trong sơ đồ để xem đầy đủ bên nhận →</p>
                 <div className="flow-wrap">
                   <FlowDiagram key={`${scenario}-${demo.paused}`}
                     scenario={scenario}
@@ -126,6 +126,7 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
             </div>
 
             {typeof dlq === "number" && dlq > 0 && <p className="dlq-note"><b>Hộp lỗi đang giữ {dlq} tin của toàn hệ thống.</b> Tin bị từ chối được giữ riêng, kể cả các ca “Gửi tin lỗi” trước đó; chúng không tăng số đã xử lý. <Link href={`/bang-chung?tab=dlq#${pubsub ? "ii" : "i"}`}>Xem tin và lý do →</Link></p>}
+            <RunToolbar {...demo} togglePaused={demo.togglePaused} />
             <RunOutcome run={demo.run} records={records} scenario={scenario} payload={demo.payload} error={demo.error} />
             <Link className="proof-link" href={pubsub ? "/bang-chung#ii" : "/bang-chung#i"}>Xem chi tiết theo yêu cầu đề →</Link>
             <details className="explanation"><summary>Giải thích đường đi của tin</summary><Narration
