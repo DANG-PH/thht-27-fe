@@ -1,7 +1,8 @@
 import { latestRun, seqOf, trailsOfRun } from "@/lib/derive";
 import type { EvRecord } from "@/lib/types";
 
-type ChipState = "done" | "working" | "moved" | "rejected" | "retry" | "dlq" | "dup";
+type ChipState =
+  "done" | "working" | "moved" | "rejected" | "retry" | "dlq" | "dup";
 
 interface Chip {
   id: string;
@@ -27,21 +28,10 @@ export function WorkBoard({ records }: { records: EvRecord[] }) {
   const trails = run ? trailsOfRun(records, "work", run) : [];
 
   const lanes = new Map<string, Chip[]>();
-  let normal = 0;
-  let once = 0;
-  let duplicated = 0;
-  const redelivered: string[] = [];
 
   for (const t of trails) {
     const processed = t.steps.filter((s) => s.status === "processed");
     const skipped = t.steps.some((s) => s.status === "duplicate");
-    if (!t.malformed) {
-      normal++;
-      if (processed.length === 1 || (processed.length === 0 && skipped)) once++;
-      if (processed.length > 1) duplicated++;
-    }
-    if (t.steps.some((s) => s.redelivered)) redelivered.push(t.id);
-
     const doneBy = processed.map((s) => s.instance);
     for (const inst of [...new Set(t.steps.map((s) => s.instance))]) {
       const mine = t.steps.filter((s) => s.instance === inst);
@@ -70,40 +60,37 @@ export function WorkBoard({ records }: { records: EvRecord[] }) {
     }
   }
   const laneNames = [...lanes.keys()].sort();
-  const pass = normal > 0 && once === normal && duplicated === 0;
+  if (!run) return null;
 
   return (
-    <div className="ev">
+    <div className="ev ev-detail">
       <header>
-        <h4>Lần gửi gần nhất, theo từng worker</h4>
+        <h4>Chi tiết: tin nào do worker nào xử lý</h4>
         <p className="hint">
-          Mỗi ô là một sự kiện. Cùng một sự kiện chỉ được <b>xong</b> ở một làn; ô bị gạch là worker chết trước khi ack, sự
-          kiện đó hiện lại ở làn khác với dấu ↻.
+          Mỗi hàng là một worker, mỗi ô là một tin của lần gửi gần nhất (số cuối
+          trong mã tin). Một tin chỉ được <b>xong</b> ở một hàng; worker chết
+          trước khi ack thì ô bị gạch, tin đó hiện lại ở hàng khác với dấu ↻. Rê
+          chuột lên ô để xem sinh viên, học phần.
         </p>
       </header>
-      {run ? (
-        <p className="runline">
-          <span>
-            Lần gửi <code>{run}</code>: <b>{once}</b>/{normal} sự kiện được xử lý đúng một lần
-            {duplicated > 0 && <span className="bad"> · {duplicated} sự kiện bị xử lý trùng</span>}
-            {redelivered.length > 0 && <> · giao lại: {redelivered.map(seqOf).join(", ")}</>}
-          </span>
-          <span className={pass ? "verdict ok" : "verdict pending"}>{pass ? "ĐẠT" : "đang xử lý"}</span>
-        </p>
-      ) : (
-        <p className="empty">Chưa có lần gửi nào ở Message Queue.</p>
-      )}
       <div className="lanes">
         {laneNames.map((name) => {
           const chips = lanes.get(name)!;
           return (
             <div className="lane" key={name}>
               <div className="lane-name">
-                {name} <span className="muted">{chips.filter((c) => c.state === "done").length}</span>
+                {name}{" "}
+                <span className="muted">
+                  {chips.filter((c) => c.state === "done").length}
+                </span>
               </div>
               <div className="chips">
                 {chips.map((c) => (
-                  <span key={c.id} className={`chip ${c.state}`} title={c.title}>
+                  <span
+                    key={c.id}
+                    className={`chip ${c.state}`}
+                    title={c.title}
+                  >
                     {c.redelivered && "↻ "}
                     {c.label}
                   </span>
@@ -114,6 +101,7 @@ export function WorkBoard({ records }: { records: EvRecord[] }) {
         })}
       </div>
       <div className="legend-chips">
+        <span className="lc-label">Cách đọc ô:</span>
         <span className="chip done">xong</span>
         <span className="chip working">đang xử lý</span>
         <span className="chip moved">chết trước khi ack</span>

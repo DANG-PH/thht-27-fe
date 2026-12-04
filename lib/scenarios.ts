@@ -78,7 +78,7 @@ export const SCENARIOS: Record<
       },
       {
         title: "Mỗi hệ thống chỉ nhận loại tin đã đăng ký",
-        how: "Bấm “Hủy” ở một học phần: tin hủy (hình ○) tới Finance, Notification, Analytics nhưng không tới Game. Trang Bằng chứng → Topology cho thấy đăng ký của từng hàng đợi.",
+        how: "Bấm “Hủy” ở một học phần: tin hủy (hình ○) tới Finance, Notification, Analytics nhưng không tới Game. Trang Bằng chứng → Cấu hình RabbitMQ cho thấy đăng ký của từng hàng đợi.",
       },
       {
         title: "Tin sai định dạng",
@@ -88,9 +88,11 @@ export const SCENARIOS: Record<
   },
 };
 
-export type Tab = "check" | "topology" | "log";
+// Các tab của trang Bằng chứng.
+export type Tab = "check" | "topology" | "dlq" | "log";
 export const TABS: [Tab, string][] = [
-  ["check", "Đối chiếu"],
-  ["topology", "Topology"],
+  ["check", "Kiểm tra yêu cầu"],
+  ["topology", "Cấu hình RabbitMQ"],
+  ["dlq", "Hộp lỗi"],
   ["log", "Nhật ký"],
 ];

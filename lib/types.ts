@@ -51,3 +51,20 @@ export interface QueuesPayload {
 }
 
 export type ConnState = "connecting" | "open" | "error";
+
+/** Một tin đang nằm trong hộp lỗi academic.dead-letter (GET /api/dead-letters). */
+export interface DeadLetter {
+  message_id: string;
+  body: string;
+  queue: string; // queue đã từ chối tin (header x-death)
+  reason: string; // rejected / expired / maxlen
+  count: number;
+  time: number; // giây Unix, 0 = không rõ
+  routing_key: string;
+}
+
+export interface DeadLettersPayload {
+  total: number;
+  messages: DeadLetter[];
+  error?: string;
+}

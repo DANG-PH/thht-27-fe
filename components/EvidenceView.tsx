@@ -1,35 +1,44 @@
 "use client";
 
-// Trang "Bằng chứng" (dành cho người chấm): đối chiếu lần gửi gần nhất (cùng quy tắc với cmd/verify),
-// binding đọc từ RabbitMQ, nhật ký gốc. Một hàng điều khiển: chọn cách chuyển tin + chọn loại bằng chứng.
+// Trang "Bằng chứng": gửi tin ở trang Message Queue / Publish/Subscribe trước, rồi xem ở đây.
+//   Kiểm tra yêu cầu – mỗi yêu cầu của đề một dòng, kèm kết luận (cùng quy tắc với cmd/verify)
+//   Cấu hình RabbitMQ – queue, bên đọc, binding đọc thẳng từ broker
+//   Hộp lỗi – các tin đang nằm trong academic.dead-letter
+//   Nhật ký – dòng log gốc, căn cứ của mọi con số trên web
 
 import { useMemo, useState } from "react";
+import { CheckList } from "@/components/CheckList";
+import { DeadLetterBox } from "@/components/DeadLetterBox";
 import { EventFeed } from "@/components/EventFeed";
 import { PubSubBoard } from "@/components/PubSubBoard";
 import { SiteFoot, SiteHeader } from "@/components/SiteHeader";
+import { StatusBanner } from "@/components/StatusBanner";
 import { Topology } from "@/components/Topology";
 import { WorkBoard } from "@/components/WorkBoard";
 import { API, SCENARIOS, type Tab, TABS } from "@/lib/scenarios";
 import { useEventStream } from "@/lib/useEventStream";
 import { useScenario } from "@/lib/useScenario";
 
-// Một câu giải thích cho từng tab, hiện ngay dưới hàng điều khiển (đúng chỗ đang xem, không gom thành khung hướng dẫn).
+// Một câu cho từng tab, ngay dưới hàng tab (đúng chỗ đang xem, không gom thành khung hướng dẫn).
 const HELP: Record<Tab, string> = {
   check:
-    "Kiểm tra từng tin của lần gửi gần nhất: (i) mỗi tin có đúng một worker xử lý xong; (ii) mỗi hệ thống có bản sao của đúng những loại tin nó đăng ký.",
+    'Mỗi dòng là một yêu cầu của đề, kết luận tính từ nhật ký. "Chưa thử" nghĩa là chưa làm thao tác đó; dòng ấy ghi luôn cách thử.',
   topology:
-    "Đọc trực tiếp từ RabbitMQ: hàng đợi nào đăng ký (binding) nhận loại tin nào. Đây là lý do Game không nhận tin hủy.",
-  log: "80 dòng ghi chép mới nhất của các phần mềm (mỗi phần mềm một file nhật ký). Sơ đồ, khung Vừa xảy ra và mọi con số đều tính từ các dòng này.",
+    "Đọc trực tiếp từ RabbitMQ lúc này: có những queue nào, bao nhiêu chương trình đang đọc mỗi queue, loại tin nào vào queue nào.",
+  dlq: "Tin bị bên nhận từ chối không bị xóa mà nằm lại trong hộp lỗi academic.dead-letter (dùng chung cho cả hai cách chuyển tin). Trang đọc rồi trả lại ngay, tin vẫn còn nguyên trong hộp.",
+  log: "80 dòng mới nhất các chương trình ghi ra (mỗi chương trình một file nhật ký). Mọi con số trên trang web đều tính từ các dòng này.",
 };
 
 export function EvidenceView() {
-  const { conn, records, queues, bindings } = useEventStream(API);
+  const { conn, records, queues, bindings, queuesError } = useEventStream(API);
   const [scenario, choose] = useScenario();
   const [tab, setTab] = useState<Tab>("check");
   const queueMap = useMemo(
     () => new Map(queues.map((q) => [q.name, q])),
     [queues],
   );
+  const dlq = queueMap.get("academic.dead-letter")?.messages_ready ?? 0;
+  const workers = queueMap.get("finance.work")?.consumers ?? 0;
 
   return (
     <>
@@ -38,19 +47,26 @@ export function EvidenceView() {
         <header className="sc-head">
           <h1>Bằng chứng</h1>
           <p className="sc-lead">
-            Kiểm tra lần gửi gần nhất bằng cùng quy tắc với công cụ kiểm thử <code>cmd/verify</code> của nhóm.
-            Nhãn <b>ĐẠT</b> nghĩa là kết quả đúng như đề yêu cầu.
+            Gửi tin ở trang Message Queue hoặc Publish/Subscribe trước, rồi xem
+            ở đây: yêu cầu nào của đề đã đạt, RabbitMQ đang cấu hình ra sao, tin
+            lỗi nằm ở đâu, và nhật ký gốc làm căn cứ.
           </p>
         </header>
+        <StatusBanner conn={conn} queuesError={queuesError} />
 
-        <div className="ev-controls">
-          <div className="segmented seg-lg" role="tablist" aria-label="Chọn cách chuyển tin">
+        <div className="ev-pick">
+          <span className="ev-pick-label">Cách chuyển tin</span>
+          <div
+            className="segmented seg-lg"
+            role="radiogroup"
+            aria-label="Chọn cách chuyển tin"
+          >
             {(["work", "pubsub"] as const).map((key) => (
               <button
                 key={key}
                 type="button"
-                role="tab"
-                aria-selected={scenario === key}
+                role="radio"
+                aria-checked={scenario === key}
                 className={scenario === key ? "on" : ""}
                 onClick={() => choose(key)}
               >
@@ -58,32 +74,46 @@ export function EvidenceView() {
               </button>
             ))}
           </div>
-          <div className="segmented" role="tablist" aria-label="Chọn loại bằng chứng">
-            {TABS.map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                aria-selected={tab === key}
-                className={tab === key ? "on" : ""}
-                onClick={() => setTab(key)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
         </div>
-        <p className="tab-help">{HELP[tab]}</p>
-        {tab === "check" &&
-          (scenario === "work" ? (
-            <WorkBoard records={records} />
-          ) : (
-            <PubSubBoard records={records} />
+
+        <nav className="ev-tabs" role="tablist" aria-label="Loại bằng chứng">
+          {TABS.map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={tab === key}
+              className={tab === key ? "on" : ""}
+              onClick={() => setTab(key)}
+            >
+              {label}
+              {key === "dlq" && dlq > 0 && (
+                <span className="tab-count">{dlq}</span>
+              )}
+            </button>
           ))}
-        {tab === "topology" && (
-          <Topology bindings={bindings} queues={queueMap} />
+        </nav>
+        <p className="tab-help">{HELP[tab]}</p>
+
+        {tab === "check" && (
+          <>
+            <CheckList
+              records={records}
+              scenario={scenario}
+              workers={workers}
+            />
+            {scenario === "work" ? (
+              <WorkBoard records={records} />
+            ) : (
+              <PubSubBoard records={records} />
+            )}
+          </>
         )}
-        {tab === "log" && <EventFeed records={records} />}
+        {tab === "topology" && (
+          <Topology scenario={scenario} bindings={bindings} queues={queueMap} />
+        )}
+        {tab === "dlq" && <DeadLetterBox records={records} />}
+        {tab === "log" && <EventFeed records={records} scenario={scenario} />}
       </main>
       <SiteFoot />
     </>

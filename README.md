@@ -75,7 +75,11 @@ components/FlowDiagram.tsx     sơ đồ luồng – mỗi dòng nhật ký mớ
 components/RegistrationPortal  khung Phòng đào tạo (Academic): chọn sinh viên, Đăng ký, Hủy, 6/12 lượt, tin lỗi
 components/apps.tsx            Finance (hóa đơn), Notification (hộp thư), Analytics (thống kê)
 components/CampusMap.tsx       Game (bản đồ trường)
-components/WorkBoard, PubSubBoard, Topology, EventFeed   ba tab của trang Bằng chứng
+components/EvidenceView.tsx    trang Bằng chứng: chọn cách chuyển tin, bốn tab bên dưới
+components/CheckList.tsx       tab Kiểm tra yêu cầu – mỗi yêu cầu của đề một dòng (lib/checks.ts), kèm WorkBoard / PubSubBoard
+components/Topology.tsx        tab Cấu hình RabbitMQ – queue, bên đọc, binding đọc từ broker
+components/DeadLetterBox.tsx   tab Hộp lỗi – tin trong academic.dead-letter (qua /api/dead-letters)
+components/EventFeed.tsx       tab Nhật ký – dòng log gốc
 lib/useEventStream.ts          kết nối SSE, giữ trạng thái
 lib/derive.ts, lib/topic.ts    tính toán từ nhật ký – cùng quy tắc với cmd/verify bên Go
 ```

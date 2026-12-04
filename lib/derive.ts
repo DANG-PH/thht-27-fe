@@ -17,10 +17,18 @@ export function seqOf(eventId: string): string {
 }
 
 /** Mã lần gửi gần nhất của một kịch bản (bỏ qua lần gửi chỉ có thông điệp cố ý sai hợp đồng). */
-export function latestRun(records: EvRecord[], scenario: string): string | null {
+export function latestRun(
+  records: EvRecord[],
+  scenario: string,
+): string | null {
   for (let i = records.length - 1; i >= 0; i--) {
     const r = records[i];
-    if (r.service === "academic" && r.scenario === scenario && r.status === "published" && r.note !== "malformed") {
+    if (
+      r.service === "academic" &&
+      r.scenario === scenario &&
+      r.status === "published" &&
+      r.note !== "malformed"
+    ) {
       return runOf(r.event_id);
     }
   }
@@ -38,11 +46,28 @@ export interface Trail {
 }
 
 /** Các sự kiện của một lần gửi, theo thứ tự gửi, kèm diễn biến phía consumer. */
-export function trailsOfRun(records: EvRecord[], scenario: string, run: string): Trail[] {
+export function trailsOfRun(
+  records: EvRecord[],
+  scenario: string,
+  run: string,
+): Trail[] {
+  return trailsWhere(records, scenario, (id) => runOf(id) === run);
+}
+
+/** Mọi sự kiện của một kịch bản còn trong nhật ký (mọi lần gửi), theo thứ tự gửi. */
+export function allTrails(records: EvRecord[], scenario: string): Trail[] {
+  return trailsWhere(records, scenario, () => true);
+}
+
+function trailsWhere(
+  records: EvRecord[],
+  scenario: string,
+  keep: (eventId: string) => boolean,
+): Trail[] {
   const byId = new Map<string, Trail>();
   const order: string[] = [];
   for (const r of records) {
-    if (r.scenario !== scenario || runOf(r.event_id) !== run) continue;
+    if (r.scenario !== scenario || !keep(r.event_id)) continue;
     if (r.service === "academic") {
       if (r.status !== "published" || byId.has(r.event_id)) continue;
       byId.set(r.event_id, {
@@ -58,7 +83,8 @@ export function trailsOfRun(records: EvRecord[], scenario: string, run: string):
     }
   }
   for (const r of records) {
-    if (r.service === "academic" || r.scenario !== scenario || !r.event_id) continue;
+    if (r.service === "academic" || r.scenario !== scenario || !r.event_id)
+      continue;
     byId.get(r.event_id)?.steps.push(r);
   }
   return order.map((id) => byId.get(id)!);
@@ -77,7 +103,11 @@ export function subscribers(records: EvRecord[]): Subscriber[] {
     if (r.scenario !== "pubsub" || r.service === "academic") continue;
     let s = seen.get(r.service);
     if (!s) {
-      s = { service: r.service, queue: r.queue ?? `${r.service}.events`, starts: [] };
+      s = {
+        service: r.service,
+        queue: r.queue ?? `${r.service}.events`,
+        starts: [],
+      };
       seen.set(r.service, s);
     }
     if (r.status === "subscribed") s.starts.push(r);
@@ -86,8 +116,12 @@ export function subscribers(records: EvRecord[]): Subscriber[] {
 }
 
 /** Binding đang có hiệu lực lúc ts, và subscriber đã tham gia trước ts chưa (giống verify). */
-export function subscriptionAt(s: Subscriber, ts: string): { binding: string; joined: boolean } {
-  if (s.starts.length === 0) return { binding: "student.enrolled", joined: true }; // nhật ký cũ
+export function subscriptionAt(
+  s: Subscriber,
+  ts: string,
+): { binding: string; joined: boolean } {
+  if (s.starts.length === 0)
+    return { binding: "student.enrolled", joined: true }; // nhật ký cũ
   let binding = "";
   let joined = false;
   const at = Date.parse(ts);
@@ -100,7 +134,10 @@ export function subscriptionAt(s: Subscriber, ts: string): { binding: string; jo
 }
 
 /** Subscriber có LẼ RA phải nhận sự kiện này không (binding khớp và đã tham gia lúc gửi). */
-export function expects(s: Subscriber, t: Pick<Trail, "ts" | "eventType">): boolean {
+export function expects(
+  s: Subscriber,
+  t: Pick<Trail, "ts" | "eventType">,
+): boolean {
   const { binding, joined } = subscriptionAt(s, t.ts);
   return joined && topicMatch(binding, t.eventType);
 }
@@ -122,8 +159,21 @@ export interface Kpis {
 }
 
 /** Số liệu tổng của một kịch bản: từ nhật ký (tức thời) và từ Management API (Ready/Unacked). */
-export function kpis(records: EvRecord[], scenario: Scenario, queues: Map<string, QueueInfo>): Kpis {
-  const k: Kpis = { published: 0, processed: 0, redelivered: 0, duplicates: 0, rejected: 0, ready: 0, unacked: 0, consumers: 0 };
+export function kpis(
+  records: EvRecord[],
+  scenario: Scenario,
+  queues: Map<string, QueueInfo>,
+): Kpis {
+  const k: Kpis = {
+    published: 0,
+    processed: 0,
+    redelivered: 0,
+    duplicates: 0,
+    rejected: 0,
+    ready: 0,
+    unacked: 0,
+    consumers: 0,
+  };
   for (const r of records) {
     if (r.scenario !== scenario) continue;
     if (r.service === "academic") {
@@ -136,7 +186,9 @@ export function kpis(records: EvRecord[], scenario: Scenario, queues: Map<string
     if (r.status === "received" && r.redelivered) k.redelivered++;
   }
   const mine = [...queues.values()].filter((q) =>
-    scenario === "work" ? q.name === "finance.work" : q.name.endsWith(".events"),
+    scenario === "work"
+      ? q.name === "finance.work"
+      : q.name.endsWith(".events"),
   );
   for (const q of mine) {
     k.ready += q.messages_ready;
