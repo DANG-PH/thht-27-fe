@@ -2221,6 +2221,7 @@ th,
   max-width: 900px;
 }
 .next-links {
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 12px;
   margin-top: 48px;
