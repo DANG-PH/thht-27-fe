@@ -95,6 +95,10 @@ export function SiteFoot() {
         Các phần mềm chạy thật trên máy chủ và gửi tin cho nhau qua RabbitMQ; trang này chỉ hiển thị lại
         nhật ký của chúng.
       </span>
+      <nav className="foot-links" aria-label="Tài liệu dự án">
+        <a href={REPO} target="_blank" rel="noreferrer">Mã nguồn</a>
+        <a href={`${REPO}/blob/main/docs/bao-cao.pdf`} target="_blank" rel="noreferrer">Báo cáo PDF</a>
+      </nav>
     </footer>
   );
 }
