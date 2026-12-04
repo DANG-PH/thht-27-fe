@@ -70,6 +70,7 @@ export function CheckList({
       ].filter(group => group.items.length).map(group => (
         <section className="check-group" key={group.title}>
           <h3>{group.title}</h3>
+          {group.title.startsWith("Yêu cầu chung") && <p className="hint">Cần kiểm thử ít nhất một lỗi hoặc ngoại lệ. Không cần thực hiện mọi ca dưới đây trong cùng một lần gửi.</p>}
           <ol className="checks">{group.items.map(c => (
             <li key={c.title} className={`check ${c.verdict}`}>
               <span className="check-mark" aria-hidden="true">{MARK[c.verdict]}</span>

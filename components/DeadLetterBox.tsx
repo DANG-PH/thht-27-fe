@@ -23,6 +23,10 @@ function pretty(body: string): string {
   }
 }
 
+function friendlyReason(reason: string): string {
+  return reason.replaceAll("student_id", "mã sinh viên").replaceAll("course_id", "mã học phần").replaceAll("credits", "số tín chỉ");
+}
+
 function clockOf(sec: number): string {
   if (!sec) return "–";
   return new Date(sec * 1000).toLocaleTimeString("vi-VN", { hour12: false });
@@ -116,9 +120,9 @@ export function DeadLetterBox({ records }: { records: EvRecord[] }) {
                     )}
                   </td>
                   <td>
-                    {m.detail ?? notes.get(`${m.message_id}|${m.queue}`) ??
+                    {friendlyReason(m.detail ?? notes.get(`${m.message_id}|${m.queue}`) ??
                       REASON[m.reason] ??
-                      m.reason}
+                      m.reason)}
                   </td>
                   <td>
                     <details className="raw-message"><summary>Xem nội dung gốc</summary><code className="dlq-body">{pretty(m.body)}</code></details>

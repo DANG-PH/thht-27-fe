@@ -117,7 +117,7 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
               </p>
               <details className="diagram-help"><summary>Cách đọc sơ đồ này</summary>
                 <ul>
-                  <li><b>Đã gửi / đã xử lý (tổng):</b> cộng dồn toàn hệ thống, không về 0 khi gửi lô mới hay chọn lịch sử.</li>
+                  <li><b>Đã gửi / đã xử lý (tổng):</b> cộng dồn toàn hệ thống, không về 0 khi gửi lô mới hay chọn lịch sử. Số tổng được cập nhật khoảng mỗi 2 giây.</li>
                   <li><b>Chờ:</b> còn trong hàng đợi. <b>Đang xử lý:</b> đã giao cho bên nhận nhưng chưa báo xong. Hai số này giảm về 0 khi xử lý hết.</li>
                   <li><b>Kết quả bên dưới:</b> chỉ đối chiếu các tin của lần gửi đang chọn.</li>
                   {pubsub && <li><b>Đăng ký nhận tin (binding):</b> <code>student.*</code> nhận đăng ký và hủy; <code>#</code> nhận mọi loại tin; <code>student.enrolled</code> chỉ nhận đăng ký mới.</li>}

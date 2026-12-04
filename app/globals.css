@@ -2731,3 +2731,7 @@ body { background:#f7f9fc; }
 .raw-message summary { cursor:pointer;color:#1d4ed8;font-weight:600;white-space:nowrap; }
 .raw-message[open] { min-width:260px; }
 .ev-pick { margin-bottom:12px; }
+
+.segmented button.on { background:#1d4ed8;border-color:#1d4ed8;color:white; }
+.dot-again { background:#a65a0a; }
+.dot-reject { border-color:#b42318; }
