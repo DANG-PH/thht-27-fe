@@ -53,14 +53,14 @@ export function TestSuite() {
     </section>
     {(error||state.error)&&<p className="banner bad" role="alert">{error||state.error}</p>}
     <section className={`suite-status ${state.status}`} aria-label="Tiến độ kiểm thử" aria-live="polite">
-      <b>{running?`Đang chạy · ${done}/14 ca đã có kết quả`:state.status==="passed"?"Hoàn tất · 14/14 ca đạt":state.status==="failed"?`Cần kiểm tra · ${passed}/14 ca đạt`:state.status==="disabled"?"Chưa bật môi trường kiểm thử":"Chưa chạy bộ kiểm thử"}</b>
+      <b>{running?`Đang chạy · ${done}/14 ca đã có kết quả`:state.status==="passed"?"Hoàn tất · 14/14 ca đạt":state.status==="failed"?`Cần kiểm tra · ${passed}/14 ca đạt`:state.status==="disabled"?"Chưa bật môi trường kiểm thử":state.status==="loading"?"Đang lấy kết quả bộ kiểm thử…":"Chưa chạy bộ kiểm thử"}</b>
       {running&&<><progress value={done} max={14}/><span>{state.phase}</span></>}
       {state.started_at&&<small>Bắt đầu: {new Date(state.started_at*1000).toLocaleString("vi-VN",{timeZone:"Asia/Bangkok"})}{state.finished_at?` · Kết thúc: ${new Date(state.finished_at*1000).toLocaleTimeString("vi-VN",{timeZone:"Asia/Bangkok"})}`:""}</small>}
       {state.id&&<a href="/api/tests?case=output" target="_blank" rel="noreferrer">Nhật ký toàn bộ lần chạy ↗</a>}
     </section>
     {[...new Set(CASES.map(c=>c.group))].map(group=><section className="suite-group" key={group}><h3>{group}</h3>
       {CASES.filter(c=>c.group===group).map(c=><details className={`suite-case ${results[c.id]??"waiting"}`} key={`${state.id??"none"}-${c.id}`} id={c.id}>
-        <summary><span className="case-code">{c.id}</span><span className="case-name">{c.title}</span><span className="case-verdict">{results[c.id]==="pass"?"Đạt":results[c.id]==="fail"?"Cần kiểm tra":running?"Chờ kết quả":"Chưa chạy"}</span></summary>
+        <summary><span className="case-code">{c.id}</span><span className="case-name">{c.title}</span><span className="case-verdict">{results[c.id]==="pass"?"Đạt":results[c.id]==="fail"?"Cần kiểm tra":running?"Chờ kết quả":state.status==="loading"?"Đang tải…":"Chưa chạy"}</span></summary>
         <div className="case-body"><p><b>Cách thử:</b> {c.action}</p><p><b>Kết quả mong đợi:</b> {c.expect}</p>{results[c.id]&&<CaseLog id={c.id} job={state.id}/>}</div>
       </details>)}
     </section>)}
