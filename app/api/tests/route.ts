@@ -9,7 +9,7 @@ async function proxy(req: Request, method: "GET" | "POST") {
   const code = new URL(req.url).searchParams.get("case");
   const query = method === "GET" && code ? `?case=${encodeURIComponent(code)}` : "";
   try {
-    const response = await fetch(`${DASHBOARD}/api/tests${query}`, {method,cache:"no-store",signal:AbortSignal.timeout(8000)});
+    const response = await fetch(`${DASHBOARD}/api/tests${query}`, {method,headers:method==="POST"?{Origin:req.headers.get("origin")??""}:undefined,cache:"no-store",signal:AbortSignal.timeout(8000)});
     return new Response(await response.text(), {status:response.status,headers:{"Content-Type":response.headers.get("content-type")??"application/json", "Cache-Control":"no-store"}});
   } catch {
     return Response.json({error:"Chưa kết nối được dịch vụ kiểm thử. Hãy thử lại."},{status:502});
