@@ -20,14 +20,12 @@ export function RegistrationPortal({
   scenario,
   catalog,
   onSent,
-  faultMode = false,
 }: {
   api: string;
   scenario: Scenario;
   catalog: Catalog | null;
   /** Gọi khi người xem bấm gửi lần nào đó (để ẩn dòng gợi ý trên sơ đồ). */
   onSent?: (result: AcceptedRun) => void;
-  faultMode?: boolean;
 }) {
   const [student, setStudent] = useState("");
   const [customOpen, setCustomOpen] = useState(false);
@@ -57,9 +55,7 @@ export function RegistrationPortal({
         setMsg({ ok: false, text: data.error ?? `HTTP ${res.status}` });
       } else {
         const ids = (data as SendResult).event_ids;
-        setMsg({ ok: true, text: body.bad_only
-          ? "Đã tiếp nhận 1 tin lỗi để kiểm tra. Xem kết quả từ chối và lý do trong Hộp lỗi."
-          : `Đã tiếp nhận ${ids.length} tin. Theo dõi đường đi và kết quả xử lý ở khung minh họa.` });
+        setMsg({ ok: true, text: `Đã tiếp nhận ${ids.length} tin. Theo dõi đường đi và kết quả xử lý ở khung minh họa.` });
         onSent?.({...data,event_type:body.type==="dropped"?"student.dropped":"student.enrolled",created_at:Date.now()} as AcceptedRun);
       }
     } catch (e) {
@@ -74,7 +70,7 @@ export function RegistrationPortal({
   return (
     <section className="portal" aria-label="Phòng đào tạo – nơi gửi tin" aria-busy={busy !== null}>
       <header className="portal-head">
-        <h2><span className="flow-step">1</span> {faultMode ? "Chạy phép thử" : "Gửi thử"}</h2>
+        <h2><span className="flow-step">1</span> Gửi thử</h2>
         <span>Phòng đào tạo · Academic</span>
       </header>
 
@@ -82,12 +78,6 @@ export function RegistrationPortal({
         <p className="empty">Đang tải danh sách học phần…</p>
       ) : (
         <>
-          {faultMode ? <div className="fault-test" id="thu-tin-loi">
-            <p>Gửi một tin cố ý thiếu dữ liệu để kiểm tra bên nhận có từ chối hay không.</p>
-            <button type="button" className="btn btn-danger" disabled={busy !== null} onClick={() => send("bad", {bad_only:true})}>{busy === "bad" ? "Đang gửi…" : "Gửi tin lỗi"}</button>
-            <p className="hint">Cần thấy: bị từ chối → vào Hộp lỗi; không tạo hóa đơn.</p>
-            <a href={pubsub ? "/pub-sub" : "/message-queue"}>Trở về gửi đăng ký bình thường</a>
-          </div> : <>
           <div className="demo-start">
             <div><b>Bắt đầu demo</b><p>{pubsub ? "Gửi lô mẫu của cả 3 sinh viên để xem các ứng dụng nhận bản sao." : "Gửi 12 lượt đăng ký mẫu của 3 sinh viên để thấy 3 worker chia việc."}</p></div>
             <button type="button" className={`btn btn-primary${busy === "bulk" ? " is-sending" : ""}`} disabled={busy !== null}
@@ -160,7 +150,6 @@ export function RegistrationPortal({
           </div>
 
           </div></details>
-          </>}
 
           {msg && (
             <p className={msg.ok ? "toast ok" : "toast bad"} role="status">

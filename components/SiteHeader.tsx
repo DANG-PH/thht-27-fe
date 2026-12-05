@@ -14,7 +14,7 @@ const PAGES: [string, string][] = [
   ["/", "Giới thiệu"],
   ["/message-queue", "Chia việc"],
   ["/pub-sub", "Gửi bản sao"],
-  ["/bang-chung", "Bằng chứng"],
+  ["/bang-chung", "Kiểm thử"],
 ];
 
 export function SiteHeader({ conn }: { conn?: ConnState }) {

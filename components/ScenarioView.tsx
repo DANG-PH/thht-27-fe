@@ -26,12 +26,8 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
   const router = useRouter();
   // Gợi ý "bấm Đăng ký" chỉ hiện tới khi người xem tự gửi lần đầu.
   const [sent, setSent] = useState(false);
-  const [faultMode, setFaultMode] = useState(false);
-  const [faultResultRequested, setFaultResultRequested] = useState(false);
   useEffect(() => {
-    const testing = window.location.hash === "#thu-tin-loi";
-    setFaultMode(testing);
-    setFaultResultRequested(testing && new URLSearchParams(window.location.search).has("run"));
+    if (window.location.hash === "#thu-tin-loi") window.location.replace("/bang-chung?tab=tests#T3");
   }, []);
   const queueMap = useMemo(
     () => new Map((queuesError || conn!=="open" ? [] : queues).map((q) => [q.name, q])),
@@ -53,8 +49,8 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
 
         <header className="sc-head">
           <p className="sc-kicker">{s.name} · kịch bản {pubsub ? "(ii)" : "(i)"}</p>
-          <h1>{faultMode ? "Thử tin sai · T3" : pubsub ? "Gửi bản sao" : "Chia việc"}</h1>
-          <p className="sc-lead">{faultMode ? "Tin cố ý thiếu dữ liệu phải bị bên nhận từ chối và giữ trong Hộp lỗi." : s.lead}</p>
+          <h1>{pubsub ? "Gửi bản sao" : "Chia việc"}</h1>
+          <p className="sc-lead">{s.lead}</p>
         </header>
         <StatusBanner conn={conn} queuesError={queuesError} />
         {catalogError&&<p className="banner bad" role="status">Chưa tải được danh sách từ Academic. Đang tự thử lại; kiểm tra Academic nếu tình trạng kéo dài.</p>}
@@ -64,7 +60,6 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
             api={API}
             scenario={scenario}
             catalog={catalog}
-            faultMode={faultMode}
             onSent={result => {setSent(true);demo.onAccepted(result);}}
           />
 
@@ -132,14 +127,13 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
             </div>
 
             {typeof dlq === "number" && dlq > 0 && <details className="dlq-context"><summary>Hộp lỗi chung đang giữ {dlq} tin — xem nguyên nhân</summary><p className="dlq-note"><b>Hộp lỗi đang giữ {dlq} tin của toàn hệ thống.</b> Tin bị từ chối được giữ riêng, kể cả các ca “Gửi tin lỗi” trước đó; chúng không tăng số đã xử lý. <Link href={`/bang-chung?tab=dlq#${pubsub ? "ii" : "i"}`}>Xem tin và lý do →</Link></p></details>}
-            {(!faultMode || sent || faultResultRequested) ? <>
             <RunOutcome numbered run={demo.run} records={records} scenario={scenario} payload={demo.payload} error={demo.error} />
-            <Link className="proof-link" href={`/bang-chung?scenario=${scenario}${demo.run ? `&run=${encodeURIComponent(demo.run)}` : ""}#${pubsub ? "ii" : "i"}`}>Xem nhật ký và kiểm tra yêu cầu đề →</Link>
-            </> : <section className="run-outcome" aria-label="Kết quả thử T3"><h2>Chưa gửi tin lỗi</h2><p>Bấm Gửi tin lỗi. Sau đó xem trạng thái từ chối và lý do trong Hộp lỗi.</p></section>}
+            <Link className="proof-link" href={`/bang-chung?tab=check&scenario=${scenario}${demo.run ? `&run=${encodeURIComponent(demo.run)}` : ""}#${pubsub ? "ii" : "i"}`}>Xem bằng chứng của lần gửi này →</Link>
+
           </div>
         </section>
 
-        {!faultMode && <section className="sc-results"><details className="details-section"><summary>{pubsub ? "Xem hoạt động của từng ứng dụng" : "Xem hóa đơn và worker phụ trách"}</summary><div className="disclosure-body">
+        <section className="sc-results"><details className="details-section"><summary>{pubsub ? "Xem hoạt động của từng ứng dụng" : "Xem hóa đơn và worker phụ trách"}</summary><div className="disclosure-body">
           <p className="source-note">Các bảng dưới đây hiển thị hoạt động của lần gửi đang chọn từ nhật ký. Số hóa đơn thật được xác minh riêng ở khung kết quả.</p>
           <h2>{s.resultsTitle}</h2>
           <p className="sc-sub">{s.resultsLead}</p>
@@ -165,10 +159,10 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
               catalog={catalog}
             />
           )}
-        </div></details></section>}
+        </div></details></section>
 
 
-        {!pubsub && !faultMode && <nav className="next-links" aria-label="Bước tiếp theo"><Link href="/pub-sub" className="btn">Tiếp: Gửi bản sao →</Link></nav>}
+        {!pubsub && <nav className="next-links" aria-label="Bước tiếp theo"><Link href="/pub-sub" className="btn">Tiếp: Gửi bản sao →</Link></nav>}
 
       </main>
       <SiteFoot />

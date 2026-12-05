@@ -41,9 +41,10 @@ export const SCENARIOS: Record<
 };
 
 // Các tab của trang Bằng chứng.
-export type Tab = "check" | "topology" | "dlq" | "log";
+export type Tab = "tests" | "check" | "topology" | "dlq" | "log";
 export const TABS: [Tab, string][] = [
-  ["check", "Kiểm tra yêu cầu"],
+  ["tests", "Bộ kiểm thử"],
+  ["check", "Kết quả lần gửi"],
   ["topology", "Cấu hình RabbitMQ"],
   ["dlq", "Hộp lỗi"],
   ["log", "Nhật ký"],
