@@ -17,13 +17,15 @@ const CASES = [
   {id:"T12",group:"Bổ sung: độ tin cậy và đánh đổi",title:"Consumer tự kết nối lại",action:"Khởi động lại broker khi worker đang chạy, rồi gửi 6 sự kiện.",expect:"Worker kết nối lại mà không khởi động lại tiến trình, xử lý đủ 6 sự kiện."},
   {id:"T13",group:"Bổ sung: độ tin cậy và đánh đổi",title:"Broker ngừng, Academic giữ tin để gửi bù",action:"Dừng broker, gửi 4 đăng ký qua HTTP rồi bật broker.",expect:"HTTP 202; outbox giữ 4 sự kiện khi broker tắt và gửi bù đủ khi broker hoạt động."},
 ];
-type LabState = {id?:string;status:string;phase?:string;started_at?:number;finished_at?:number;results?:Record<string,"pass"|"fail">;error?:string;source_commit?:string};
+type Verdict = "pass"|"fail"|"incomplete";
+type CaseRun = {job:string;verdict:Verdict;finished_at?:number};
+type LabState = {id?:string;status:string;phase?:string;selection?:string;requested_cases?:string[];started_at?:number;finished_at?:number;results?:Record<string,Verdict>;case_runs?:Record<string,CaseRun>;error?:string;source_commit?:string};
 
 function CaseLog({id,job}:{id:string;job?:string}) {
   const [log,setLog]=useState(""); const [error,setError]=useState("");
   return <details className="case-log" onToggle={async e=>{
     if(!e.currentTarget.open||log||!job)return;
-    try {const r=await fetch(`/api/tests?case=${id}`,{cache:"no-store"});if(!r.ok)throw new Error(await r.text());setLog(await r.text());setError("");}catch {setError("Chưa có nhật ký cho ca này. Thử mở lại sau khi ca chạy xong.");}
+    try {const r=await fetch(`/api/tests?case=${id}&job=${job}`,{cache:"no-store"});if(!r.ok)throw new Error(await r.text());setLog(await r.text());setError("");}catch {setError("Chưa có nhật ký cho ca này. Thử mở lại sau khi ca chạy xong.");}
   }}><summary>Đọc nhật ký kiểm chứng</summary>{error?<p role="status">{error}</p>:<pre>{log||"Đang lấy nhật ký…"}</pre>}</details>;
 }
 
@@ -35,35 +37,50 @@ export function TestSuite() {
     async function load(){try{const r=await fetch("/api/tests",{cache:"no-store",signal:AbortSignal.timeout(8000)});const data=await r.json();if(!r.ok)throw new Error(data.error);if(!stopped){setState(data);setError("");}}catch{if(!stopped)setError("Chưa lấy được trạng thái máy chủ; chưa thể kết luận kiểm thử.");}}
     void load();const timer=setInterval(load,2000);return()=>{stopped=true;clearInterval(timer);};
   },[]);
-  async function start(){
+  async function start(selected="all"){
     setStarting(true);setError("");
-    try{const r=await fetch("/api/tests",{method:"POST"});const data=await r.json();if(!r.ok)throw new Error(data.error);setState({...data,results:{},phase:"Đang khởi động môi trường riêng"});}
+    try{const r=await fetch("/api/tests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({case:selected})});const data=await r.json();if(!r.ok)throw new Error(data.error);setState(previous=>({...data,case_runs:previous.case_runs,results:{},phase:"Đang khởi động môi trường riêng"}));}
     catch(e){setError(e instanceof Error?e.message:"Không khởi động được bộ kiểm thử.");}
     finally{setStarting(false);}
   }
   const results=state.results??{};const done=Object.keys(results).length;
+  const requested=state.requested_cases??CASES.map(c=>c.id);const total=requested.length;
+  const runLabel=state.selection&&state.selection!=="all"?`ca ${state.selection}`:"toàn bộ";
   const passed=Object.values(results).filter(x=>x==="pass").length;
   const running=starting||state.status==="running";
   return <div className="test-suite">
     <section className="suite-start" aria-labelledby="suite-heading">
       <div><p className="suite-kicker">Kiểm chứng bài làm · RabbitMQ thật</p><h2 id="suite-heading">Kiểm tra đầy đủ yêu cầu bài</h2>
-      <p>Tự gửi dữ liệu, tạo lỗi và đối chiếu kết quả trong 14 ca.</p></div>
-      <button type="button" className="btn btn-primary" onClick={start} disabled={running||["disabled","loading"].includes(state.status)}>{running?"Bộ kiểm thử đang chạy…":"Chạy toàn bộ 14 ca"}</button>
+      <p>Mở một ca để chạy lại ngay, hoặc chạy toàn bộ 14 ca.</p></div>
+      <button type="button" className="btn btn-primary" onClick={()=>start()} disabled={running||["disabled","loading"].includes(state.status)}>{running?`Đang chạy ${runLabel}…`:"Chạy toàn bộ 14 ca"}</button>
       <p className="suite-note">Khoảng 5–10 phút. Chạy trong môi trường riêng; bạn vẫn dùng được hai trang demo. Có thể rời trang rồi quay lại xem tiến độ.</p>
     </section>
     {(error||state.error)&&<p className="banner bad" role="alert">{error||state.error}</p>}
     <section className={`suite-status ${state.status}`} aria-label="Tiến độ kiểm thử" aria-live="polite">
-      <b>{running?`Đang chạy · ${done}/14 ca đã có kết quả`:state.status==="passed"?"Hoàn tất · 14/14 ca đạt":state.status==="failed"?`Cần kiểm tra · ${passed}/14 ca đạt`:state.status==="disabled"?"Chưa bật môi trường kiểm thử":state.status==="loading"?"Đang lấy kết quả bộ kiểm thử…":"Chưa chạy bộ kiểm thử"}</b>
-      {running&&<><progress value={done} max={14}/><span>{state.phase}</span></>}
+      <b>{running?`Đang chạy ${runLabel} · ${done}/${total} ca đã có kết quả`:state.status==="passed"?`Hoàn tất ${runLabel} · ${passed}/${total} ca đạt`:state.status==="failed"?`Cần kiểm tra ${runLabel} · ${passed}/${total} ca đạt`:state.status==="disabled"?"Chưa bật môi trường kiểm thử":state.status==="loading"?"Đang lấy kết quả bộ kiểm thử…":"Chưa chạy bộ kiểm thử"}</b>
+      {running&&<><progress value={done} max={total}/><span>{state.phase}</span></>}
       {state.started_at&&<small>Bắt đầu: {new Date(state.started_at*1000).toLocaleString("vi-VN",{timeZone:"Asia/Bangkok"})}{state.finished_at?` · Kết thúc: ${new Date(state.finished_at*1000).toLocaleTimeString("vi-VN",{timeZone:"Asia/Bangkok"})}`:""}</small>}
-      {state.id&&<a href="/api/tests?case=output" target="_blank" rel="noreferrer">Nhật ký toàn bộ lần chạy ↗</a>}
+      {state.id&&<a href={`/api/tests?case=output&job=${state.id}`} target="_blank" rel="noreferrer">Nhật ký toàn bộ lần chạy ↗</a>}
     </section>
     {[...new Set(CASES.map(c=>c.group))].map(group=><section className="suite-group" key={group}><h3>{group}</h3>
-      {CASES.filter(c=>c.group===group).map(c=><details className={`suite-case ${results[c.id]??"waiting"}`} key={`${state.id??"none"}-${c.id}`} id={c.id}>
-        <summary><span className="case-code">{c.id}</span><span className="case-name">{c.title}</span><span className="case-verdict">{results[c.id]==="pass"?"Đạt":results[c.id]==="fail"?"Cần kiểm tra":running?"Chờ kết quả":state.status==="loading"?"Đang tải…":"Chưa chạy"}</span></summary>
-        <div className="case-body"><p><b>Cách thử:</b> {c.action}</p><p><b>Kết quả mong đợi:</b> {c.expect}</p>{results[c.id]&&<CaseLog id={c.id} job={state.id}/>}</div>
-      </details>)}
+      {CASES.filter(c=>c.group===group).map(c=>{
+        const active=running&&requested.includes(c.id);
+        const current=results[c.id];const last=state.case_runs?.[c.id];
+        const incomplete=state.status==="failed"&&requested.includes(c.id)&&!current;
+        const verdict=incomplete?"incomplete":current??last?.verdict;
+        const job=current?state.id:last?.job;
+        const at=current?state.finished_at:last?.finished_at;
+        const label=active?(current?"Đang chốt kết quả…":"Đang chạy…"):verdict==="pass"?"Đạt":verdict==="fail"?"Cần kiểm tra":verdict==="incomplete"?"Chưa hoàn tất":state.status==="loading"?"Đang tải…":"Chưa chạy";
+        return <details className={`suite-case ${active?"waiting":verdict??"waiting"}`} key={c.id} id={c.id}>
+        <summary><span className="case-code">{c.id}</span><span className="case-name">{c.title}</span><span className="case-verdict">{label}</span></summary>
+        <div className="case-body"><p><b>Cách thử:</b> {c.action}</p><p><b>Kết quả mong đợi:</b> {c.expect}</p>
+          <div className="case-actions"><button type="button" className="btn btn-primary btn-sm" disabled={running||["disabled","loading"].includes(state.status)} onClick={()=>start(c.id)}>{active?`Đang chạy ${c.id}…`:"Chạy lại ca này"}</button>
+          <span>{active?state.phase:"Tự chuẩn bị điều kiện và đối chiếu trong môi trường riêng."}</span></div>
+          {!active&&at&&<p className="case-last">Lần kiểm tra gần nhất: {new Date(at*1000).toLocaleString("vi-VN",{timeZone:"Asia/Bangkok"})} · {label}</p>}
+          {!active&&!incomplete&&job&&(verdict==="pass"||verdict==="fail")&&<CaseLog key={`${c.id}-${job}`} id={c.id} job={job}/>}
+        </div>
+      </details>;})}
     </section>)}
-    <p className="hint">Đạt 14 ca là kết quả kỹ thuật của lần chạy, không phải cam kết điểm số. Nhóm vẫn cần giải thích được hai mô hình và các đánh đổi.</p>
+    <p className="hint">Mỗi ca giữ kết quả lần chạy gần nhất và nhật ký tương ứng. Chạy lại một ca không xóa kết quả các ca khác.</p>
   </div>;
 }
