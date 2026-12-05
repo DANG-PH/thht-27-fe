@@ -70,12 +70,12 @@ export function TestSuite() {
         const verdict=incomplete?"incomplete":current??last?.verdict;
         const job=current?state.id:last?.job;
         const at=current?state.finished_at:last?.finished_at;
-        const label=active?(current?"Đang chốt kết quả…":"Đang chạy…"):verdict==="pass"?"Đạt":verdict==="fail"?"Cần kiểm tra":verdict==="incomplete"?"Chưa hoàn tất":state.status==="loading"?"Đang tải…":"Chưa chạy";
-        return <details className={`suite-case ${active?"waiting":verdict??"waiting"}`} key={c.id} id={c.id}>
+        const label=active&&!current?(total===1?"Đang chạy…":"Chờ kết quả"):verdict==="pass"?"Đạt":verdict==="fail"?"Cần kiểm tra":verdict==="incomplete"?"Chưa hoàn tất":state.status==="loading"?"Đang tải…":"Chưa chạy";
+        return <details className={`suite-case ${active&&!current?"waiting":verdict??"waiting"}`} key={c.id} id={c.id}>
         <summary><span className="case-code">{c.id}</span><span className="case-name">{c.title}</span><span className="case-verdict">{label}</span></summary>
         <div className="case-body"><p><b>Cách thử:</b> {c.action}</p><p><b>Kết quả mong đợi:</b> {c.expect}</p>
-          <div className="case-actions"><button type="button" className="btn btn-primary btn-sm" disabled={running||["disabled","loading"].includes(state.status)} onClick={()=>start(c.id)}>{active?`Đang chạy ${c.id}…`:"Chạy lại ca này"}</button>
-          <span>{active?state.phase:"Tự chuẩn bị điều kiện và đối chiếu trong môi trường riêng."}</span></div>
+          <div className="case-actions"><button type="button" className="btn btn-primary btn-sm" disabled={running||["disabled","loading"].includes(state.status)} onClick={()=>start(c.id)}>{active?(total===1?`Đang chạy ${c.id}…`:"Đang chạy cả bộ…"):"Chạy lại ca này"}</button>
+          <span>{active?(total===1?state.phase:current?"Đã đối chiếu xong; nhật ký lưu khi lượt chạy kết thúc.":"Đang chờ đến ca này trong bộ kiểm thử."):"Tự chuẩn bị điều kiện và đối chiếu trong môi trường riêng."}</span></div>
           {!active&&at&&<p className="case-last">Lần kiểm tra gần nhất: {new Date(at*1000).toLocaleString("vi-VN",{timeZone:"Asia/Bangkok"})} · {label}</p>}
           {!active&&!incomplete&&job&&(verdict==="pass"||verdict==="fail")&&<CaseLog key={`${c.id}-${job}`} id={c.id} job={job}/>}
         </div>
