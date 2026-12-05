@@ -27,8 +27,8 @@ const HELP: Record<Tab, string> = {
     'Đọc các yêu cầu chính trước. “Chưa thử” nghĩa là lần gửi đang chọn chưa có minh chứng; chọn lần khác hoặc làm theo hướng dẫn của mục đó.',
   topology:
     "Đọc trực tiếp từ RabbitMQ lúc này: có những queue nào, bao nhiêu chương trình đang đọc mỗi queue, loại tin nào vào queue nào.",
-  dlq: "Tin bị bên nhận từ chối không bị xóa mà nằm lại trong hộp lỗi academic.dead-letter (dùng chung cho cả hai cách chuyển tin). Trang đọc rồi trả lại ngay, tin vẫn còn nguyên trong hộp.",
-  log: "Tối đa 80 dòng khớp bộ lọc của lần gửi đang chọn. Kết quả tổng hợp dùng nhật ký đầy đủ; số hóa đơn được đối chiếu riêng với CSDL Finance.",
+  dlq: "Tin sai được giữ riêng để xem nguyên nhân. Hộp lỗi dùng chung toàn hệ thống, có thể gồm các ca thử trước đó.",
+  log: "Nhật ký cho biết tin nào được gửi, ai nhận và xử lý ra sao. Tìm bằng mã sự kiện (Event ID) để theo dõi một tin.",
 };
 
 export function EvidenceView() {
@@ -82,7 +82,7 @@ export function EvidenceView() {
         </div>
 
         <RunToolbar {...demo} />
-        <RunOutcome run={demo.run} records={records} scenario={scenario} payload={demo.payload} error={demo.error} />
+        <RunOutcome inspect run={demo.run} records={records} scenario={scenario} payload={demo.payload} error={demo.error} />
 
         <nav className="ev-tabs" role="tablist" aria-label="Loại bằng chứng">
           {TABS.map(([key, label],index) => (

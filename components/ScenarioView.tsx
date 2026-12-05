@@ -10,7 +10,6 @@ import { useEffect, useMemo, useState } from "react";
 import { AnalyticsApp, FinanceApp, NotificationApp } from "@/components/apps";
 import { EnrollmentAudit } from "@/components/EnrollmentAudit";
 import { FlowDiagram } from "@/components/FlowDiagram";
-import { Narration } from "@/components/Narration";
 import { RegistrationPortal } from "@/components/RegistrationPortal";
 import { SiteFoot, SiteHeader } from "@/components/SiteHeader";
 import { StatusBanner } from "@/components/StatusBanner";
@@ -18,7 +17,6 @@ import { useCatalog } from "@/lib/catalog";
 import type { Scenario } from "@/lib/derive";
 import { API, SCENARIOS } from "@/lib/scenarios";
 import { useDemo } from "@/lib/useDemo";
-import { RunToolbar } from "./RunToolbar";
 import { RunOutcome } from "./RunOutcome";
 
 export function ScenarioView({ scenario }: { scenario: Scenario }) {
@@ -69,14 +67,14 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
                 {!sent && (
                   <p className="flow-hint" aria-hidden="true">
                     <span className="fh-wide">←</span>
-                    <span className="fh-narrow">↑</span> Bấm <b>Đăng ký</b> để
+                    <span className="fh-narrow">↑</span> Bấm <b>Gửi thử</b> để
                     gửi tin
                   </p>
                 )}
                 <p className="diagram-note">Sơ đồ trực tiếp · Số tổng cộng dồn. Kết quả của lần gửi nằm ngay bên dưới.</p>
                 <p className="flow-scroll-hint">Vuốt ngang trong sơ đồ để xem đầy đủ bên nhận →</p>
                 <div className="flow-wrap">
-                  <FlowDiagram key={`${scenario}-${demo.paused}`}
+                  <FlowDiagram key={scenario}
                     scenario={scenario}
                     records={demo.diagramRecords}
                     totals={demo.totals}
@@ -127,15 +125,7 @@ export function ScenarioView({ scenario }: { scenario: Scenario }) {
 
             {typeof dlq === "number" && dlq > 0 && <details className="dlq-context"><summary>Hộp lỗi chung đang giữ {dlq} tin — xem nguyên nhân</summary><p className="dlq-note"><b>Hộp lỗi đang giữ {dlq} tin của toàn hệ thống.</b> Tin bị từ chối được giữ riêng, kể cả các ca “Gửi tin lỗi” trước đó; chúng không tăng số đã xử lý. <Link href={`/bang-chung?tab=dlq#${pubsub ? "ii" : "i"}`}>Xem tin và lý do →</Link></p></details>}
             <RunOutcome numbered run={demo.run} records={records} scenario={scenario} payload={demo.payload} error={demo.error} />
-            <details className="history-tools"><summary>Xem lại lần gửi hoặc lưu bằng chứng</summary><RunToolbar {...demo} togglePaused={demo.togglePaused} /></details>
-            <Link className="proof-link" href={pubsub ? "/bang-chung#ii" : "/bang-chung#i"}>Xem chi tiết theo yêu cầu đề →</Link>
-            <details className="explanation"><summary>Giải thích đường đi của tin</summary><Narration
-              records={records}
-              scenario={scenario}
-              queues={queueMap}
-              outboxPending={outboxPending}
-              catalog={catalog}
-            /></details>
+            <Link className="proof-link" href={`/bang-chung?scenario=${scenario}${demo.run ? `&run=${encodeURIComponent(demo.run)}` : ""}#${pubsub ? "ii" : "i"}`}>Xem nhật ký và kiểm tra yêu cầu đề →</Link>
           </div>
         </section>
 

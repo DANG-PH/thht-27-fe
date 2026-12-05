@@ -87,7 +87,7 @@ export function Home() {
           <h2>
             Hai cách chuyển tin — khác nhau ở đâu?
           </h2>
-          <p className="hint motion-caption">Minh họa tự chạy để giải thích nguyên lý, không phải số liệu trực tiếp. Có thể tắt hiệu ứng ở đầu trang.</p><div className="compare">
+          <p className="hint motion-caption">Minh họa nguyên lý. Mở từng cách bên dưới để gửi tin và xem số liệu thật.</p><div className="compare">
             <figure>
               <FigQueue />
               <figcaption>
@@ -109,14 +109,6 @@ export function Home() {
           </div>
         </section>
 
-        <section className="home-sec demo-route">
-          <h2>Demo theo thứ tự này</h2>
-          <ol className="page-list">
-            <li><Link href="/message-queue">1. Xem cách chia việc</Link><span>Bấm Gửi 12 lượt, quan sát ba worker rồi kiểm tra đủ 12 hóa đơn.</span></li>
-            <li><Link href="/pub-sub">2. Xem cách gửi bản sao</Link><span>Gửi 6 lượt, sau đó thử hủy để thấy ứng dụng nào nhận tin.</span></li>
-            <li><Link href="/bang-chung">3. Kiểm chứng kết quả</Link><span>Đối chiếu yêu cầu đề, xem nhật ký và thử ít nhất một tình huống lỗi.</span></li>
-          </ol>
-        </section>
         <details className="learn-more"><summary>Các phần mềm tham gia làm gì?</summary><div className="disclosure-body">
           <h2>
             Khi sinh viên đăng ký học phần, ai

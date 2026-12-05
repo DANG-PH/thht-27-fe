@@ -76,8 +76,7 @@ export function CheckList({
         </details>
       ))}
       <p className="check-foot">
-        Mã T1, T2… là số thứ tự bài kiểm thử trong báo cáo (mục 5.2). Các dòng trên đối chiếu nhật ký của lần gửi đang chọn. CSDL hóa đơn được xác minh riêng ở khung kết quả; công cụ kiểm thử đầy đủ là{" "}
-        <code>cmd/verify</code> của nhóm. <a href={`${REPO}/tree/main/docs/evidence/2026-12-04-audit`} target="_blank" rel="noreferrer">Xem bộ kiểm thử đã lưu ngày 04/12</a>.
+        Mã T1, T2… khớp các phép thử trong báo cáo. <a href={`${REPO}/tree/main/docs/evidence/2026-12-04-audit`} target="_blank" rel="noreferrer">Xem bộ kiểm thử đã lưu</a>.
       </p>
     </div>
   );

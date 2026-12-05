@@ -7,7 +7,7 @@ Trang web trình diễn trực quan cho bài tập lớn **Nhập môn Tích h�
 - Backend (Go, RabbitMQ), báo cáo, kiểm thử: <https://github.com/DANG-PH/thht-27> – repo riêng, **không** chứa mã giao diện
 - Tài liệu học cho người làm FE: `hoc-tap/duc.pdf` trong repo private của nhóm `thht-27-noibo` (cần được thêm làm collaborator)
 
-Next.js 16 · React 19 · TypeScript. Chữ: Newsreader (tiêu đề, con số), IBM Plex Sans (nội dung), IBM Plex Mono (tên queue, event ID) – đều có dấu tiếng Việt. Không có thư viện giao diện ngoài: sơ đồ vẽ bằng SVG, CSS viết tay theo kiểu bài viết kỹ thuật, **nền sáng, màu theo vai trò** (xanh dương: gửi, hổ phách: RabbitMQ, xanh ngọc: nhận, đỏ: lỗi), đồng thời giữ hình và chữ cho trạng thái (● đăng ký, ○ hủy, ■ giao lại, ✕ từ chối). Cho người lần đầu xem: bắt đầu ở khung Gửi đăng ký học phần, xem sơ đồ rồi đọc Kết quả xử lý; phần Giải thích đường đi kể từng lần gửi bằng lời (`components/Narration.tsx`). Có chế độ trình chiếu và bản điện thoại.
+Next.js 16 · React 19 · TypeScript. Chữ: Newsreader (tiêu đề, con số), IBM Plex Sans (nội dung), IBM Plex Mono (tên queue, event ID) – đều có dấu tiếng Việt. Không có thư viện giao diện ngoài: sơ đồ vẽ bằng SVG, CSS viết tay theo kiểu bài viết kỹ thuật, **nền sáng, màu theo vai trò** (xanh dương: gửi, hổ phách: RabbitMQ, xanh ngọc: nhận, đỏ: lỗi), đồng thời giữ hình và chữ cho trạng thái (● đăng ký, ○ hủy, ■ giao lại, ✕ từ chối). Cho người lần đầu xem: bấm Gửi thử, xem sơ đồ rồi đọc Kết quả xử lý. Trang Bằng chứng tập trung chọn lịch sử và truy nhật ký theo Event ID. Có nút Chữ lớn và bản điện thoại.
 
 **Repo này là nơi duy nhất chứa mã giao diện.** Giao diện được deploy ở hai nơi:
 
@@ -61,8 +61,7 @@ Kiểm tra: góc phải hiện "● đã kết nối máy chủ", sơ đồ có 
 ```
 app/page.tsx → components/Home.tsx            trang Giới thiệu (/): trang mô phỏng gì, hình minh họa (Figures.tsx)
 app/message-queue, app/pub-sub → components/ScenarioView.tsx
-                               mỗi cách chuyển tin một trang, đọc từ trên xuống: khung gửi → sơ đồ + "Vừa xảy ra"
-                               (Narration.tsx) → kết quả ở bên nhận → tình huống lỗi
+                               mỗi cách chuyển tin một trang, đọc từ trên xuống: Gửi thử → sơ đồ → kết quả → chi tiết hóa đơn/hoạt động và tình huống lỗi
 app/bang-chung → components/EvidenceView.tsx  trang Bằng chứng: đối chiếu, topology, nhật ký
 next.config.ts                 /demo, /ung-dung (đường dẫn cũ) chuyển về /message-queue
 components/SiteHeader.tsx      thanh đầu trang, điều hướng 4 trang, chế độ trình chiếu
@@ -93,8 +92,8 @@ Repo này ban đầu là thư mục `web/` của `thht-27`, được tách ra (g
 - Chọn/giữ `run_id` bằng sessionStorage và URL; gửi thành công tự chọn lần vừa tiếp nhận. Không tự nhảy sang lần gửi của người xem khác.
 - `/api/runs` lấy manifest từ outbox, số hóa đơn thật (work) và nhật ký của lần thử. SSE bổ sung cập nhật tức thời; thiếu API đối chiếu thì không báo ĐẠT cuối cùng.
 - HTTP 202 = đã tiếp nhận vào outbox. Publisher confirm và consumer ack là hai mốc riêng.
-- Số liệu queue là toàn hệ thống hiện tại. Khi tạm dừng hiển thị, backend vẫn chạy; tiếp tục sẽ lấy dữ liệu mới nhất.
-- Có xuất JSON, xem từng event ID, lọc log và thao tác tab bằng bàn phím. Sơ đồ màn hình hẹp cuộn trong vùng riêng, không thu chữ quá nhỏ.
+- Số liệu queue là toàn hệ thống hiện tại. Giao diện luôn cập nhật; bằng chứng vẫn lọc riêng lần gửi đang chọn.
+- Trang Bằng chứng có chọn lịch sử, xem từng Event ID, lọc log và thao tác tab bằng bàn phím. Sơ đồ màn hình hẹp cuộn trong vùng riêng, không thu chữ quá nhỏ.
 - Enrollment Audit chỉ ghi đăng ký mới; không thay thế hệ thống quản lý trạng thái học phần. Finance Pub/Sub ghi từng hoạt động đăng ký/hủy từ log, không dựng sổ hóa đơn từ một lần thử. Analytics ghi lượt đăng ký, lượt hủy và biến động trong lần thử; số âm là giảm đăng ký, không phải tổng sinh viên đang học.
 
 Kiểm tra: `npm test && npm run typecheck && npm run build`. Regression suite bao phủ thiếu subscriber, tập rỗng, xử lý lặp, chặn trùng, nhận sai binding, subscriber tham gia muộn, sự kiện còn trong outbox và lô mới publish một phần và hoạt động của lần thử chỉ có sự kiện hủy (14 ca).
@@ -105,7 +104,7 @@ Dữ liệu demo hiện dùng Phạm Hải Đăng (SV001), Nguyễn Việt Hùng
 
 ## Nhãn kết quả khi trình diễn
 
-Chọn lịch sử bằng số tin và thời gian gửi; run ID chỉ hiện khi mở “Chi tiết đối chiếu”, vẫn giữ nguyên trong URL, JSON và dữ liệu nguồn. Màn hình demo dùng “Hoàn tất” cho lô đã xử lý đủ; kết luận “Đạt” theo từng yêu cầu nằm ở trang Bằng chứng. Checklist tách nội dung riêng của Chủ đề 07 và yêu cầu chung phải thử ít nhất một lỗi/ngoại lệ. Event ID vẫn hiển thị đầy đủ ở phần theo dõi sự kiện, ma trận và nhật ký vì đây là yêu cầu của đề.
+Chọn lịch sử ở Bằng chứng bằng loại tin và thời gian gửi; run ID nội bộ giữ trong URL/API, không bắt người xem phải đọc mã đó. Màn hình demo dùng “Hoàn tất” cho lô đã xử lý đủ; kết luận “Đạt” theo từng yêu cầu nằm ở trang Bằng chứng. Checklist tách nội dung riêng của Chủ đề 07 và yêu cầu chung phải thử ít nhất một lỗi/ngoại lệ. Event ID vẫn hiển thị đầy đủ ở phần theo dõi sự kiện, ma trận và nhật ký vì đây là yêu cầu của đề.
 
 
 ## Sơ đồ cộng dồn và kết quả từng lần gửi
@@ -119,10 +118,17 @@ Nguyên tắc màu: [W3C Use of Color](https://www.w3.org/WAI/WCAG22/Understandi
 
 ## Luồng trình bày và hiệu ứng
 
-- Giới thiệu đưa hai mô hình lên trước; vai trò từng phần mềm và so sánh gọi trực tiếp nằm trong mục mở rộng có tên rõ ràng.
-- Message Queue/Pub/Sub có ba bước: gửi mẫu → xem tin di chuyển → đọc kết quả. Tự chọn/hủy học phần, lịch sử, bảng hóa đơn/hoạt động và lệnh thử lỗi mở khi cần. Yêu cầu kiểm thử ít nhất một lỗi vẫn giữ nguyên.
-- Bằng chứng ưu tiên các yêu cầu chính. Các phép thử lỗi và ma trận từng event mở riêng; ID gốc còn trong phần theo dõi, log và JSON.
-- Nút **Hiệu ứng: bật/tắt** dùng chung cả bốn trang, nhớ lựa chọn trên trình duyệt. Mặc định theo `prefers-reduced-motion`; người xem có thể chủ động bật lại. Tắt hiệu ứng không dừng gửi tin hay cập nhật số liệu (khác nút Tạm dừng để đọc).
+- Giới thiệu đưa hai mô hình lên trước; vai trò từng phần mềm và so sánh gọi trực tiếp mở khi cần. Thanh điều hướng và liên kết trên hai hình đủ để đi theo luồng demo, không lặp thêm tuyến hướng dẫn.
+- Message Queue/Pub/Sub có ba bước: gửi mẫu → xem tin di chuyển → đọc kết quả. Tự chọn/hủy học phần, bảng hóa đơn/hoạt động và lệnh thử lỗi mở khi cần; chọn lịch sử và truy từng Event ID ở trang Bằng chứng. Yêu cầu kiểm thử ít nhất một lỗi vẫn giữ nguyên.
+- Bằng chứng ưu tiên các yêu cầu chính. Các phép thử lỗi và ma trận từng event mở riêng; ID gốc còn trong phần theo dõi và nhật ký.
+- Nút **Hiệu ứng: bật/tắt** dùng chung cả bốn trang, nhớ lựa chọn trên trình duyệt. Mặc định theo `prefers-reduced-motion`; người xem có thể chủ động bật lại. Tắt hiệu ứng không dừng gửi tin hay cập nhật số liệu.
 - Hình minh họa trang chủ chạy vòng theo nguyên lý, dừng khi ngoài màn hình/tab ẩn. Sơ đồ demo chỉ chuyển động khi có nhật ký mới; worker nổi viền khi thực sự đang nhận xử lý. Phản hồi gửi, kết quả, tab và bản ghi mới có hiệu ứng ngắn; không giả lập tăng số đếm.
 
 Thiết kế tham khảo [NN/g Progressive Disclosure](https://www.nngroup.com/articles/progressive-disclosure/) và [W3C Pause, Stop, Hide](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html). Đây là tự nghiệm thu theo tác vụ, chưa phải nghiên cứu với người dùng độc lập hoặc chứng nhận WCAG.
+
+
+### Những công cụ đã bỏ khỏi giao diện
+
+Nút đóng băng hiển thị và tải JSON đã bỏ vì không thuộc yêu cầu đề, dễ bị hiểu thành dừng worker hoặc phải tải file mới xem được kết quả. Giao diện luôn nhận cập nhật; kết quả vẫn cố định theo lần gửi đang chọn. Chọn lịch sử và theo dõi Event ID tập trung ở trang Bằng chứng. API `/api/runs` vẫn phục vụ đối chiếu cho nhóm, không cần thao tác tải file trên website. Trang chủ bỏ tuyến demo bị lặp với thanh điều hướng; liên kết mã nguồn/báo cáo chỉ còn ở chân trang. “Chữ lớn” diễn đạt đúng chức năng phóng chữ.
+
+Ô lịch sử ở Bằng chứng mô tả đăng ký/hủy/tin lỗi theo các trường `enrolled`, `dropped`, `malformed` trong `/api/runs`; backend đếm từ outbox, ca lỗi không cộng thêm vào lượt đăng ký hợp lệ. Mỗi bản ghi còn giữ nguyên `count`, `created_at`, `run`.

@@ -1,6 +1,6 @@
 "use client";
 
-// Thanh đầu trang dùng chung: tên đề tài, 4 trang, trạng thái kết nối, chế độ trình chiếu, link mã nguồn / báo cáo.
+// Thanh đầu trang dùng chung: tên đề tài, 4 trang, trạng thái kết nối, hiệu ứng và cỡ chữ; tài liệu ở chân trang.
 // Trang 2 và 3 là hai cách chuyển tin mà đề yêu cầu, đặt tên đúng như trong đề.
 
 import Link from "next/link";
@@ -55,21 +55,12 @@ export function SiteHeader({ conn }: { conn?: ConnState }) {
           <button
             type="button"
             aria-pressed={present}
-            title="Bố cục và chữ phù hợp khi trình chiếu"
+            title="Phóng to chữ để dễ đọc trên máy chiếu; bấm lại để về cỡ thường"
             onClick={() => setPresent((p) => !p)}
           >
-            trình chiếu
+            Chữ lớn
           </button>
-          <a href={REPO} target="_blank" rel="noreferrer">
-            mã nguồn
-          </a>
-          <a
-            href={`${REPO}/blob/main/docs/bao-cao.md`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            báo cáo
-          </a>
+
         </nav>
       </div>
       <nav className="pages" aria-label="Các trang">
@@ -92,11 +83,7 @@ export function SiteHeader({ conn }: { conn?: ConnState }) {
 export function SiteFoot() {
   return (
     <footer className="foot">
-      <span>Tên sinh viên là ba thành viên nhóm; mã SV, đăng ký và học phí dùng cho demo.</span>
-      <span>
-        Các phần mềm chạy thật trên máy chủ và gửi tin cho nhau qua RabbitMQ; trang này chỉ hiển thị lại
-        nhật ký của chúng.
-      </span>
+      <span>Demo dùng dữ liệu mẫu; các phần mềm trao đổi tin thật qua RabbitMQ.</span>
       <nav className="foot-links" aria-label="Tài liệu dự án">
         <a href={REPO} target="_blank" rel="noreferrer">Mã nguồn</a>
         <a href={`${REPO}/blob/main/docs/bao-cao.pdf`} target="_blank" rel="noreferrer">Báo cáo PDF</a>

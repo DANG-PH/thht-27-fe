@@ -71,7 +71,7 @@ export interface DeadLettersPayload {
   error?: string;
 }
 
-export interface RunSummary { run: string; count: number; created_at: number }
+export interface RunSummary { run: string; count: number; created_at: number; enrolled?: number; dropped?: number; malformed?: number }
 export interface RunEvent { event_id: string; event_type: string; student_id: string; course_id: string; malformed: boolean; created_at: number; published_at: number | null; invoice_count: number | null }
 export interface DiagramTotals { published: number; processed: Record<string, number>; duplicates: Record<string, number> }
 export interface RunPayload { totals?: DiagramTotals; first_publication_at?: string; runs: RunSummary[]; run: string; scenario: string; events: RunEvent[]; records: EvRecord[]; database_verified: boolean; database_error?: string; checked_at: string }
