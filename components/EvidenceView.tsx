@@ -42,7 +42,11 @@ export function EvidenceView() {
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get("tab");
     if (TABS.some(([key]) => key === requested)) setTab(requested as Tab);
-    else if (new URLSearchParams(window.location.search).has("run")) setTab("check");
+    else {
+      const url=new URL(window.location.href);
+      const selected=url.searchParams.has("run")?"check":"tests";
+      setTab(selected);url.searchParams.set("tab",selected);window.history.replaceState(null,"",url);
+    }
   }, []);
   const queueMap = useMemo(
     () => new Map((queuesError || conn!=="open" ? [] : queues).map((q) => [q.name, q])),
@@ -81,7 +85,7 @@ export function EvidenceView() {
               onClick={() => {setTab(key); const url=new URL(window.location.href);url.searchParams.set("tab",key);window.history.replaceState(null,"",url);}}
             >
               {label}
-              {key === "dlq" && dlq > 0 && (
+              {key === "dlq" && tab !== "tests" && dlq > 0 && (
                 <span className="tab-count">{dlq}</span>
               )}
             </button>

@@ -134,6 +134,8 @@ Nút đóng băng hiển thị và tải JSON đã bỏ vì không thuộc yêu 
 Ô lịch sử ở Bằng chứng mô tả đăng ký/hủy/tin lỗi theo các trường `enrolled`, `dropped`, `malformed` trong `/api/runs`; backend đếm từ outbox, ca lỗi không cộng thêm vào lượt đăng ký hợp lệ. Mỗi bản ghi còn giữ nguyên `count`, `created_at`, `run`.
 
 
-### T3/T6 và phân cấp nội dung
+### Bộ kiểm thử tập trung
 
-Thanh điều hướng dùng Chia việc (Message Queue), Gửi bản sao (Publish/Subscribe), Bằng chứng. Trang demo bình thường không có nút gửi tin sai hay khối lệnh máy chủ. Trên Bằng chứng, lô bình thường hiện T1 hoặc T4/T10; lô chỉ có tin lỗi hiện T3. T3/T6 có hướng dẫn riêng: T3 mở trang demo ở `#thu-tin-loi`, chỉ gửi khi người xem bấm Gửi tin lỗi; T6 liên kết hướng dẫn môi trường riêng và minh chứng backend. T6 không mang nhãn “chưa thử” chỉ vì lô hiện tại không phải lô thêm subscriber. Không tự kết luận cả dự án đạt T6 từ một lần gửi bình thường.
+Trang 4 Kiểm thử mở mặc định tab **Bộ kiểm thử**, có đúng một nút **Chạy toàn bộ 14 ca**. Các ca được chia theo đề riêng, lỗi theo yêu cầu chung và độ tin cậy bổ sung. Mỗi ca có cách thử, kết quả mong đợi và nhật ký thật. API `/api/tests` chạy job trên Dashboard; môi trường RabbitMQ/DB/volume/cổng lab tách khỏi demo, tiến độ giữ trên máy chủ khi rời trang. Không dựng sẵn kết quả thành công.
+
+Trang 2/3 thống nhất: gửi dữ liệu bình thường → xem sơ đồ → đọc kết quả. Không còn chế độ hoặc nút gửi tin lỗi trên hai trang; hash `#thu-tin-loi` cũ chuyển sang bộ kiểm thử. Link bằng chứng từ một lượt gửi chọn tab **Kết quả lần gửi**; tab này đối chiếu run cụ thể, không phải kết quả của lab. T6 chỉ đạt khi thực sự thêm queue mới sau các sự kiện đầu; log SHA256 đối chiếu publisher.
