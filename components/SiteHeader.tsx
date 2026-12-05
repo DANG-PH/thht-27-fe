@@ -65,7 +65,7 @@ export function SiteHeader({ conn }: { conn?: ConnState }) {
       </div>
       <nav className="pages" aria-label="Các trang">
         {PAGES.map(([href, label], i) => (
-          <Link
+          <a
             key={href}
             href={href==="/bang-chung" && pathname==="/pub-sub"?"/bang-chung#ii":href==="/bang-chung"&&pathname==="/message-queue"?"/bang-chung#i":href}
             className={pathname === href ? "on" : undefined}
@@ -73,7 +73,7 @@ export function SiteHeader({ conn }: { conn?: ConnState }) {
           >
             <span className="pages-no">{i + 1}</span>
             {label}
-          </Link>
+          </a>
         ))}
       </nav>
     </header>
