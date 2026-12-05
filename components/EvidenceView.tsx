@@ -24,7 +24,7 @@ import { useScenario } from "@/lib/useScenario";
 // Một câu cho từng tab, ngay dưới hàng tab (đúng chỗ đang xem, không gom thành khung hướng dẫn).
 const HELP: Record<Tab, string> = {
   check:
-    'Đọc các yêu cầu chính trước. “Chưa thử” nghĩa là lần gửi đang chọn chưa có minh chứng; chọn lần khác hoặc làm theo hướng dẫn của mục đó.',
+    'Kết quả chỉ thuộc lần gửi đã chọn. Các phép thử riêng có hướng dẫn bên dưới.',
   topology:
     "Đọc trực tiếp từ RabbitMQ lúc này: có những queue nào, bao nhiêu chương trình đang đọc mỗi queue, loại tin nào vào queue nào.",
   dlq: "Tin sai được giữ riêng để xem nguyên nhân. Hộp lỗi dùng chung toàn hệ thống, có thể gồm các ca thử trước đó.",
@@ -75,14 +75,14 @@ export function EvidenceView() {
                 className={scenario === key ? "on" : ""}
                 onClick={() => choose(key)}
               >
-                {SCENARIOS[key].name}
+                {key === "work" ? "Chia việc" : "Gửi bản sao"} <small>{SCENARIOS[key].name}</small>
               </button>
             ))}
           </div>
         </div>
 
         <RunToolbar {...demo} />
-        <RunOutcome inspect run={demo.run} records={records} scenario={scenario} payload={demo.payload} error={demo.error} />
+        <RunOutcome compact inspect run={demo.run} records={records} scenario={scenario} payload={demo.payload} error={demo.error} />
 
         <nav className="ev-tabs" role="tablist" aria-label="Loại bằng chứng">
           {TABS.map(([key, label],index) => (

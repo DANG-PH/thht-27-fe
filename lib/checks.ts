@@ -64,13 +64,12 @@ function latestBad(records: EvRecord[], scenario: Scenario) {
 function badCheck(records: EvRecord[], scenario: Scenario, expected: number): Check {
     const title = "Tin sai định dạng bị từ chối và chuyển vào hộp lỗi";
     const b = latestBad(records, scenario);
-    const page = scenario === "work" ? "Message Queue" : "Publish/Subscribe";
     if (!b) {
         return {
             code: "T3",
             title,
             verdict: "untried",
-            detail: `Chưa gửi tin lỗi nào. Thử: bấm "Gửi tin lỗi" ở trang ${page}.`,
+            detail: `Lần gửi này không có tin lỗi. Mở phần hướng dẫn T3 để thử riêng.`,
         };
     }
     const n = b.rejecters.length;
@@ -173,7 +172,7 @@ export function workChecks(records: EvRecord[], workers: number): Check[] {
             code: "T2",
             title: t2,
             verdict: "untried",
-            detail: 'Chưa có tin nào phải giao lại. Thử: mục "Thử tình huống lỗi" ở trang Message Queue.',
+            detail: 'Lần gửi này chưa có tin phải giao lại. Xem hướng dẫn thử worker chết trong báo cáo.',
         });
     else {
         const dup = again.filter(processedTwice).length;

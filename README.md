@@ -119,7 +119,7 @@ Nguyên tắc màu: [W3C Use of Color](https://www.w3.org/WAI/WCAG22/Understandi
 ## Luồng trình bày và hiệu ứng
 
 - Giới thiệu đưa hai mô hình lên trước; vai trò từng phần mềm và so sánh gọi trực tiếp mở khi cần. Thanh điều hướng và liên kết trên hai hình đủ để đi theo luồng demo, không lặp thêm tuyến hướng dẫn.
-- Message Queue/Pub/Sub có ba bước: gửi mẫu → xem tin di chuyển → đọc kết quả. Tự chọn/hủy học phần, bảng hóa đơn/hoạt động và lệnh thử lỗi mở khi cần; chọn lịch sử và truy từng Event ID ở trang Bằng chứng. Yêu cầu kiểm thử ít nhất một lỗi vẫn giữ nguyên.
+- Message Queue/Pub/Sub có ba bước: gửi mẫu → xem tin di chuyển → đọc kết quả. Tự chọn/hủy học phần và bảng hóa đơn/hoạt động mở khi cần; chọn lịch sử, truy Event ID và mở phép thử T3/T6 ở Bằng chứng. Yêu cầu kiểm thử ít nhất một lỗi vẫn giữ nguyên.
 - Bằng chứng ưu tiên các yêu cầu chính. Các phép thử lỗi và ma trận từng event mở riêng; ID gốc còn trong phần theo dõi và nhật ký.
 - Nút **Hiệu ứng: bật/tắt** dùng chung cả bốn trang, nhớ lựa chọn trên trình duyệt. Mặc định theo `prefers-reduced-motion`; người xem có thể chủ động bật lại. Tắt hiệu ứng không dừng gửi tin hay cập nhật số liệu.
 - Hình minh họa trang chủ chạy vòng theo nguyên lý, dừng khi ngoài màn hình/tab ẩn. Sơ đồ demo chỉ chuyển động khi có nhật ký mới; worker nổi viền khi thực sự đang nhận xử lý. Phản hồi gửi, kết quả, tab và bản ghi mới có hiệu ứng ngắn; không giả lập tăng số đếm.
@@ -132,3 +132,8 @@ Thiết kế tham khảo [NN/g Progressive Disclosure](https://www.nngroup.com/a
 Nút đóng băng hiển thị và tải JSON đã bỏ vì không thuộc yêu cầu đề, dễ bị hiểu thành dừng worker hoặc phải tải file mới xem được kết quả. Giao diện luôn nhận cập nhật; kết quả vẫn cố định theo lần gửi đang chọn. Chọn lịch sử và theo dõi Event ID tập trung ở trang Bằng chứng. API `/api/runs` vẫn phục vụ đối chiếu cho nhóm, không cần thao tác tải file trên website. Trang chủ bỏ tuyến demo bị lặp với thanh điều hướng; liên kết mã nguồn/báo cáo chỉ còn ở chân trang. “Chữ lớn” diễn đạt đúng chức năng phóng chữ.
 
 Ô lịch sử ở Bằng chứng mô tả đăng ký/hủy/tin lỗi theo các trường `enrolled`, `dropped`, `malformed` trong `/api/runs`; backend đếm từ outbox, ca lỗi không cộng thêm vào lượt đăng ký hợp lệ. Mỗi bản ghi còn giữ nguyên `count`, `created_at`, `run`.
+
+
+### T3/T6 và phân cấp nội dung
+
+Thanh điều hướng dùng Chia việc (Message Queue), Gửi bản sao (Publish/Subscribe), Bằng chứng. Trang demo bình thường không có nút gửi tin sai hay khối lệnh máy chủ. Trên Bằng chứng, lô bình thường hiện T1 hoặc T4/T10; lô chỉ có tin lỗi hiện T3. T3/T6 có hướng dẫn riêng: T3 mở trang demo ở `#thu-tin-loi`, chỉ gửi khi người xem bấm Gửi tin lỗi; T6 liên kết hướng dẫn môi trường riêng và minh chứng backend. T6 không mang nhãn “chưa thử” chỉ vì lô hiện tại không phải lô thêm subscriber. Không tự kết luận cả dự án đạt T6 từ một lần gửi bình thường.

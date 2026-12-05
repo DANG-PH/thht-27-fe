@@ -93,7 +93,7 @@ export function Home() {
               <figcaption>
                 <b>(i) Message Queue – chia việc.</b> Ba worker chia nhau một hàng đợi. Mỗi tin được một worker xử lý để lập hóa đơn.
                 <Link href="/message-queue" className="fig-link">
-                  Thử cách (i) →
+                  Thử chia việc →
                 </Link>
               </figcaption>
             </figure>
@@ -102,7 +102,7 @@ export function Home() {
               <figcaption>
                 <b>(ii) Publish/Subscribe – gửi bản sao.</b> Một tin được gửi tới nhiều ứng dụng. Nhật ký đăng ký mới chỉ nhận tin đăng ký; ba ứng dụng còn lại nhận cả đăng ký và hủy.
                 <Link href="/pub-sub" className="fig-link">
-                  Thử cách (ii) →
+                  Thử gửi bản sao →
                 </Link>
               </figcaption>
             </figure>

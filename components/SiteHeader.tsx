@@ -12,8 +12,8 @@ import type { ConnState } from "@/lib/types";
 
 const PAGES: [string, string][] = [
   ["/", "Giới thiệu"],
-  ["/message-queue", "Message Queue"],
-  ["/pub-sub", "Publish/Subscribe"],
+  ["/message-queue", "Chia việc"],
+  ["/pub-sub", "Gửi bản sao"],
   ["/bang-chung", "Bằng chứng"],
 ];
 
