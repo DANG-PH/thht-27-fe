@@ -91,7 +91,7 @@ export function EvidenceView() {
             </button>
           ))}
         </nav>
-        <p className="tab-help">{HELP[tab]}</p>
+        {tab !== "tests" && <p className="tab-help">{HELP[tab]}</p>}
 
 {tab !== "tests" && <>
         <div className="ev-pick">

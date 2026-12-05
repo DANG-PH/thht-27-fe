@@ -46,8 +46,8 @@ export function TestSuite() {
   const running=starting||state.status==="running";
   return <div className="test-suite">
     <section className="suite-start" aria-labelledby="suite-heading">
-      <div><p className="suite-kicker">Kiểm chứng bài làm · RabbitMQ thật</p><h2 id="suite-heading">Chạy một lần, kiểm tra đủ các tình huống</h2>
-      <p>Bộ kiểm thử tự gửi dữ liệu mẫu, tạo lỗi và đối chiếu kết quả. Mỗi ca bên dưới ghi rõ thao tác và điều cần thấy.</p></div>
+      <div><p className="suite-kicker">Kiểm chứng bài làm · RabbitMQ thật</p><h2 id="suite-heading">Kiểm tra đầy đủ yêu cầu bài</h2>
+      <p>Tự gửi dữ liệu, tạo lỗi và đối chiếu kết quả trong 14 ca.</p></div>
       <button type="button" className="btn btn-primary" onClick={start} disabled={running||["disabled","loading"].includes(state.status)}>{running?"Bộ kiểm thử đang chạy…":"Chạy toàn bộ 14 ca"}</button>
       <p className="suite-note">Khoảng 5–10 phút. Chạy trong môi trường riêng; bạn vẫn dùng được hai trang demo. Có thể rời trang rồi quay lại xem tiến độ.</p>
     </section>
