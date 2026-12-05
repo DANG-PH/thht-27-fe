@@ -90,9 +90,7 @@ export function DeadLetterBox({ records }: { records: EvRecord[] }) {
       )}
       {data && total === 0 && !error && (
         <p className="run-info empty-cta">
-          Hộp lỗi đang trống. Bấm <b>Gửi tin lỗi</b> ở trang{" "}
-          <Link href="/message-queue">Message Queue</Link> hoặc{" "}
-          <Link href="/pub-sub">Publish/Subscribe</Link> rồi quay lại đây.
+          Hộp lỗi demo đang trống. Ca tin sai nằm trong <a href="/bang-chung?tab=tests#T3">Bộ kiểm thử</a> và chạy ở môi trường riêng; đọc kết quả và nhật ký T3 tại đó.
         </p>
       )}
       <p className="hint">Đây là hộp lỗi chung, gồm cả tin thử từ các lần gửi trước. Tin bị từ chối được giữ để xem nguyên nhân; không có nghĩa lô đăng ký đang chọn bị lỗi.</p>
